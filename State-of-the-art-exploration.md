@@ -4,3 +4,4 @@ Widely used and well-known distributed protocol implementations:
 * [Tendermint Core implementation](Overview-of-Tendermint-Core-implementation)
 * [etcd Raft implementation](Overview-of-etcd-Raft-implementation)
 * [AptosBFT implementation](Overview-of-AptosBFT-implementation)
+* [BFT-SMaRt implementation](Overview-of-BFT-SMaRt-implementation)
