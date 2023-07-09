@@ -7,3 +7,4 @@ Widely used and well-known distributed protocol implementations:
 * [BFT-SMaRt implementation](Overview-of-BFT-SMaRt-implementation)
 * [SmartBFT-Go implementation](Overview-of-SmartBFT-Go-implementation)
 * [Substrate implementation](Overview-of-Substrate-implementation)
+* [Lighthouse Ethereum consensus client implementation](Overview-of-Lighthouse-Ethereum-consensus-client-implementation)
