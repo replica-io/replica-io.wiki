@@ -9,3 +9,4 @@ Notable distributed protocol implementations:
 * [Substrate implementation](Overview-of-Substrate-implementation)
 * [Lighthouse Ethereum consensus client implementation](Overview-of-Lighthouse-Ethereum-consensus-client-implementation)
 * [Algorand implementation](Overview-of-Algorand-implementation)
+* [Avalanche implementaiton](Overview-of-Avalanche-implementation)
