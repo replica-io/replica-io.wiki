@@ -10,3 +10,4 @@ Notable distributed protocol implementations:
 * [Lighthouse Ethereum consensus client implementation](Overview-of-Lighthouse-Ethereum-consensus-client-implementation)
 * [Algorand implementation](Overview-of-Algorand-implementation)
 * [Avalanche implementaiton](Overview-of-Avalanche-implementation)
+* [Internet Computer blockchain implementation](Overview-of-Internet-Computer-blockchain-implementation)
