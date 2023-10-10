@@ -12,3 +12,4 @@ Notable distributed protocol implementations:
 * [Avalanche](Overview-of-Avalanche-implementation)
 * [Internet Computer blockchain](Overview-of-Internet-Computer-blockchain-implementation)
 * [Sui](Overview-of-Sui-implementation)
+* [Apache ZooKeeper](Overview-of-Apache-ZooKeeper-implementation)
