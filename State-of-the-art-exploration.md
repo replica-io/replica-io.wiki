@@ -13,3 +13,4 @@ Notable distributed protocol implementations:
 * [Internet Computer blockchain](Overview-of-Internet-Computer-blockchain-implementation)
 * [Sui](Overview-of-Sui-implementation)
 * [Apache ZooKeeper](Overview-of-Apache-ZooKeeper-implementation)
+* [Apache Kafka Raft](Overview-of-Apache-Kafka-Raft-implementation)
