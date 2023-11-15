@@ -1,7 +1,7 @@
 This page summarizes the result of [exploring the relevant state of the art](https://github.com/replica-io/replica-io/issues/7).
 
 Notable distributed protocol implementations:
-* [Tendermint Core](Overview-of-Tendermint-Core-implementation)
+* [Tendermint Core](Overview-of-Tendermint-Core-implementation) (predecessor of CometBFT)
 * [etcd Raft](Overview-of-etcd-Raft-implementation)
 * [AptosBFT](Overview-of-AptosBFT-implementation)
 * [BFT-SMaRt](Overview-of-BFT-SMaRt-implementation)
