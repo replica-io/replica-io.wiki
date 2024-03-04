@@ -15,3 +15,4 @@ Notable distributed protocol implementations:
 * [Apache ZooKeeper](Overview-of-Apache-ZooKeeper-implementation)
 * [Apache Kafka Raft](Overview-of-Apache-Kafka-Raft-implementation)
 * [Cardano](Overview-of-Cardano-implementation)
+* [**Conclusion**](https://replica-io.dev/blog/2024/03/04/on-implementation-of-distributed-prtocols)
