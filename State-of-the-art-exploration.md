@@ -16,3 +16,6 @@ Notable distributed protocol implementations:
 * [Apache Kafka Raft](Overview-of-Apache-Kafka-Raft-implementation)
 * [Cardano](Overview-of-Cardano-implementation)
 * **Conclusion**: [On Implementation of Distributed Protocols](https://replica-io.dev/blog/2024/03/04/on-implementation-of-distributed-prtocols)
+
+Existing frameworks and approaches for developing distributed protocols:
+* [Mir framework](Overview-of-Mir-framework)
