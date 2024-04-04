@@ -19,3 +19,4 @@ Notable distributed protocol implementations:
 
 Existing frameworks and approaches for developing distributed protocols:
 * [Mir framework](Overview-of-Mir-framework)
+* [Atlas framework](Overview-of-Atlas-Framework)
