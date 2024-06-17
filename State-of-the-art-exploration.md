@@ -22,3 +22,4 @@ Existing frameworks and approaches for developing distributed protocols:
 * [Atlas](Overview-of-Atlas-Framework)
 * [Babel](Overview-of-Babel-Framework)
 * [DiStaL](Overview-of-DiStaL-Framework)
+* [PSync](Overview-of-PSync-Framework)
