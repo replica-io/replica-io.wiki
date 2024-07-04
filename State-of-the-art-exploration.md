@@ -24,3 +24,4 @@ Existing frameworks and approaches for developing distributed protocols:
 * [DiStaL](Overview-of-DiStaL-Framework)
 * [PSync](Overview-of-PSync-Framework)
 * [Diesel](Overview-of-Disel-Framework)
+* [Verdi](Overview-of-Verdi-framework)
