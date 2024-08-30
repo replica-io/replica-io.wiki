@@ -15,7 +15,7 @@ Notable distributed protocol implementations:
 * [Apache ZooKeeper](Overview-of-Apache-ZooKeeper-implementation)
 * [Apache Kafka Raft](Overview-of-Apache-Kafka-Raft-implementation)
 * [Cardano](Overview-of-Cardano-implementation)
-* **Conclusion**: [On Implementation of Distributed Protocols](https://replica-io.dev/blog/2024/03/04/on-implementation-of-distributed-prtocols)
+* 👉 **Conclusion: [On Implementation of Distributed Protocols](https://replica-io.dev/blog/2024/03/04/on-implementation-of-distributed-prtocols)**
 
 Existing frameworks and approaches for developing distributed protocols:
 * [Mir](Overview-of-Mir-framework)
@@ -25,3 +25,4 @@ Existing frameworks and approaches for developing distributed protocols:
 * [PSync](Overview-of-PSync-Framework)
 * [Diesel](Overview-of-Disel-Framework)
 * [Verdi](Overview-of-Verdi-framework)
+* 👉 **Conclusion: [On Frameworks for Implementing Distributed Protocols](https://replica-io.dev/blog/2024/08/27/on-frameworks-for-implementing-distributed-protocols)**
