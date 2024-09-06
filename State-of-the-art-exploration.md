@@ -17,7 +17,7 @@ Notable distributed protocol implementations:
 * [Cardano](Overview-of-Cardano-implementation)
 * 👉 **Conclusion: [On Implementation of Distributed Protocols](https://replica-io.dev/blog/2024/03/04/on-implementation-of-distributed-prtocols)**
 
-Existing frameworks and approaches for developing distributed protocols:
+Pre-existing frameworks for developing distributed protocols:
 * [Mir](Overview-of-Mir-framework)
 * [Atlas](Overview-of-Atlas-Framework)
 * [Babel](Overview-of-Babel-Framework)
