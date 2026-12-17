@@ -38,3 +38,4 @@ Further explored topics:
 * [Hydro programming model](Overview-of-Hydro-programming-model)
 * [Varda framework](Overview-of-Varda-framework)
 * [IVy](Overview-of-IVy)
+* [AEON programming model](Overview-of-AEON-programming-model)
