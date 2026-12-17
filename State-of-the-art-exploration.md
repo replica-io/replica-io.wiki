@@ -64,3 +64,4 @@ Further explored topics:
 * [Reversible computation from type isomorphisms](Overview-of-reversible-computation-from-type-isomorphisms)
 * [Noise Protocol Framework](Overview-of-Noise-Protocol-Framework)
 * [Rules-Based programming](Overview-of-Rules-Based-programming)
+* [Stateright](Overview-of-Stateright-framework)
