@@ -23,6 +23,6 @@ Pre-existing frameworks for developing distributed protocols:
 * [Babel](Overview-of-Babel-Framework)
 * [DiStaL](Overview-of-DiStaL-Framework)
 * [PSync](Overview-of-PSync-Framework)
-* [Diesel](Overview-of-Disel-Framework)
+* [Disel](Overview-of-Disel-Framework)
 * [Verdi](Overview-of-Verdi-framework)
 * 👉 **Conclusion: [On Frameworks for Implementing Distributed Protocols](https://replica-io.dev/blog/2024/08/27/on-frameworks-for-implementing-distributed-protocols)**

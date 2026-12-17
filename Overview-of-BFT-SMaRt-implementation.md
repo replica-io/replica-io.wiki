@@ -1,4 +1,4 @@
-Following is an overview of the [BFT-SMaRt](https://github.com/bft-smart/library) implementaiton, as of commit [05ebbbf](https://github.com/bft-smart/library/tree/05ebbbfbde6380e59585f4032e4f9bd941614095) (March 2023). This overview was prepared in the scope of [this issue](https://github.com/replica-io/replica-io/issues/12).
+Following is an overview of the [BFT-SMaRt](https://github.com/bft-smart/library) implementation, as of commit [05ebbbf](https://github.com/bft-smart/library/tree/05ebbbfbde6380e59585f4032e4f9bd941614095) (March 2023). This overview was prepared in the scope of [this issue](https://github.com/replica-io/replica-io/issues/12).
 
 ### General Structure
 
