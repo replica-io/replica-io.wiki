@@ -33,3 +33,4 @@ Further explored topics:
 * [Process calculi](Overview-of-process-calculi)
 * [Rholang](Overview-of-Rholang)
 * [Propagator programming model](Overview-of-Propagator-programming-model)
+* [Quint and TLA+](Overview-of-Quint-and-TLA-Plus)
