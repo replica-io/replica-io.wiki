@@ -36,3 +36,4 @@ Further explored topics:
 * [Quint and TLA+](Overview-of-Quint-and-TLA-Plus)
 * [IOA language](Overview-of-IOA-language)
 * [Hydro programming model](Overview-of-Hydro-programming-model)
+* [Varda framework](Overview-of-Varda-framework)
