@@ -50,3 +50,4 @@ Further explored topics:
 * [Reversible computing](Overview-of-reversible-computing)
 * [Linear and uniqueness types](Overview-of-linear-and-uniqueness-types)
 * [Aquamarine language and IR](Overview-of-Aquamarine-language-and-IR)
+* [String diagrams](Overview-of-string-diagrams)
