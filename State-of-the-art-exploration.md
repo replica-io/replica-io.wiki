@@ -41,3 +41,4 @@ Further explored topics:
 * [AEON programming model](Overview-of-AEON-programming-model)
 * [mCRL2](Overview-of-mCRL2)
 * [Erlang/OTP](Overview-of-Erlang-OTP)
+* [P programming language](Overview-of-P-programming-language)
