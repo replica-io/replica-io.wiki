@@ -62,3 +62,4 @@ Further explored topics:
 * [Algebraic effects and capability-based direct style](Overview-of-algebraic-effects-and-capability-based-direct-style)
 * [Bend](Overview-of-Bend)
 * [Reversible computation from type isomorphisms](Overview-of-reversible-computation-from-type-isomorphisms)
+* [Noise Protocol Framework](Overview-of-Noise-Protocol-Framework)
