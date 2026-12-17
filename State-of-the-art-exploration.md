@@ -34,3 +34,4 @@ Further explored topics:
 * [Rholang](Overview-of-Rholang)
 * [Propagator programming model](Overview-of-Propagator-programming-model)
 * [Quint and TLA+](Overview-of-Quint-and-TLA-Plus)
+* [IOA language](Overview-of-IOA-language)
