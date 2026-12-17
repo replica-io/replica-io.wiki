@@ -39,3 +39,4 @@ Further explored topics:
 * [Varda framework](Overview-of-Varda-framework)
 * [IVy](Overview-of-IVy)
 * [AEON programming model](Overview-of-AEON-programming-model)
+* [mCRL2](Overview-of-mCRL2)
