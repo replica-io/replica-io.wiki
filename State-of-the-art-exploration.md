@@ -31,3 +31,4 @@ Further explored topics:
 * [Interaction nets and Interaction Combinators](Overview-of-Interaction-nets-and-Interaction-Combinators)
 * [Actor model](Overview-of-Actor-model)
 * [Process calculi](Overview-of-process-calculi)
+* [Rholang](Overview-of-Rholang)
