@@ -35,3 +35,4 @@ Further explored topics:
 * [Propagator programming model](Overview-of-Propagator-programming-model)
 * [Quint and TLA+](Overview-of-Quint-and-TLA-Plus)
 * [IOA language](Overview-of-IOA-language)
+* [Hydro programming model](Overview-of-Hydro-programming-model)
