@@ -59,3 +59,4 @@ Further explored topics:
 * [Distributed Protocol Combinators](Overview-of-Distributed-Protocol-Combinators)
 * [CML](Overview-of-CML)
 * [Compositional stream processing](Overview-of-compositional-stream-processing)
+* [Algebraic effects and capability-based direct style](Overview-of-algebraic-effects-and-capability-based-direct-style)
