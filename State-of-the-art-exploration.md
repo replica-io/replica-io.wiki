@@ -37,3 +37,4 @@ Further explored topics:
 * [IOA language](Overview-of-IOA-language)
 * [Hydro programming model](Overview-of-Hydro-programming-model)
 * [Varda framework](Overview-of-Varda-framework)
+* [IVy](Overview-of-IVy)
