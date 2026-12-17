@@ -48,3 +48,4 @@ Further explored topics:
 * [AMECOS](Overview-of-AMECOS)
 * [Arrow programming language](Overview-of-Arrow-programming-language)
 * [Reversible computing](Overview-of-reversible-computing)
+* [Linear and uniqueness types](Overview-of-linear-and-uniqueness-types)
