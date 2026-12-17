@@ -49,3 +49,4 @@ Further explored topics:
 * [Arrow programming language](Overview-of-Arrow-programming-language)
 * [Reversible computing](Overview-of-reversible-computing)
 * [Linear and uniqueness types](Overview-of-linear-and-uniqueness-types)
+* [Aquamarine language and IR](Overview-of-Aquamarine-language-and-IR)
