@@ -40,3 +40,4 @@ Further explored topics:
 * [IVy](Overview-of-IVy)
 * [AEON programming model](Overview-of-AEON-programming-model)
 * [mCRL2](Overview-of-mCRL2)
+* [Erlang/OTP](Overview-of-Erlang-OTP)
