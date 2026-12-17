@@ -29,3 +29,4 @@ Pre-existing frameworks for developing distributed protocols:
 
 Further explored topics:
 * [Interaction nets and Interaction Combinators](Overview-of-Interaction-nets-and-Interaction-Combinators)
+* [Actor model](Overview-of-Actor-model)
