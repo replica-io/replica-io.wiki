@@ -58,3 +58,4 @@ Further explored topics:
 * [Deterministic concurrency with logical time](Overview-of-deterministic-concurrency-with-logical-time)
 * [Distributed Protocol Combinators](Overview-of-Distributed-Protocol-Combinators)
 * [CML](Overview-of-CML)
+* [Compositional stream processing](Overview-of-compositional-stream-processing)
