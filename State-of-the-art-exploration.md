@@ -60,3 +60,4 @@ Further explored topics:
 * [CML](Overview-of-CML)
 * [Compositional stream processing](Overview-of-compositional-stream-processing)
 * [Algebraic effects and capability-based direct style](Overview-of-algebraic-effects-and-capability-based-direct-style)
+* [Bend](Overview-of-Bend)
