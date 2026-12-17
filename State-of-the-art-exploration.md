@@ -47,3 +47,4 @@ Further explored topics:
 * [Libretto DSL](Overview-of-Libretto-DSL)
 * [AMECOS](Overview-of-AMECOS)
 * [Arrow programming language](Overview-of-Arrow-programming-language)
+* [Reversible computing](Overview-of-reversible-computing)
