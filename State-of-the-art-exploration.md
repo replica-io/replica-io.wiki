@@ -53,3 +53,4 @@ Further explored topics:
 * [String diagrams](Overview-of-string-diagrams)
 * [Monoidal Computer](Overview-of-Monoidal-Computer)
 * [Free monads and Tagless Final](Overview-of-Free-monads-and-Tagless-Final)
+* [Session types as linear logic propositions](Overview-of-session-types-as-linear-logic-propositions)
