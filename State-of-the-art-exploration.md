@@ -52,3 +52,4 @@ Further explored topics:
 * [Aquamarine language and IR](Overview-of-Aquamarine-language-and-IR)
 * [String diagrams](Overview-of-string-diagrams)
 * [Monoidal Computer](Overview-of-Monoidal-Computer)
+* [Free monads and Tagless Final](Overview-of-Free-monads-and-Tagless-Final)
