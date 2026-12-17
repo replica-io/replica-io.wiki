@@ -26,3 +26,6 @@ Pre-existing frameworks for developing distributed protocols:
 * [Disel](Overview-of-Disel-Framework)
 * [Verdi](Overview-of-Verdi-framework)
 * 👉 **Conclusion: [On Frameworks for Implementing Distributed Protocols](https://replica-io.dev/blog/2024/08/27/on-frameworks-for-implementing-distributed-protocols)**
+
+Further explored topics:
+* [Interaction nets and Interaction Combinators](Overview-of-Interaction-nets-and-Interaction-Combinators)
