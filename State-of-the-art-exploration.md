@@ -43,3 +43,4 @@ Further explored topics:
 * [Erlang/OTP](Overview-of-Erlang-OTP)
 * [P programming language](Overview-of-P-programming-language)
 * [E programming language](Overview-of-E-programming-language)
+* [Spritely Goblins](Overview-of-Spritely-Goblins)
