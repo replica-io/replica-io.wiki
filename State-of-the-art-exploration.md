@@ -32,3 +32,4 @@ Further explored topics:
 * [Actor model](Overview-of-Actor-model)
 * [Process calculi](Overview-of-process-calculi)
 * [Rholang](Overview-of-Rholang)
+* [Propagator programming model](Overview-of-Propagator-programming-model)
