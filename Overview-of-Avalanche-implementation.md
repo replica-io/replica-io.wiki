@@ -48,3 +48,15 @@ The wrapper directs messages for own node to an instance of the [`Router`](https
 ### Tracing and Controlling Execution
 
 AvalancheGo implements a structured diagnostic logging mechanism in the [`utils/logging`](https://github.com/ava-labs/avalanchego/tree/v1.10.5/utils/logging) package, based on the [`go.uber.org/zap`](https://pkg.go.dev/go.uber.org/zap@v1.24.0) package. It also supports distributed tracing functionality implemented in the [`trace`](https://github.com/ava-labs/avalanchego/tree/v1.10.5/trace) package, based on the [`go.opentelemetry.io/otel/trace`](https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.11.0) package. Various metrics are collected using the [`github.com/prometheus/client_golang/prometheus`](https://pkg.go.dev/github.com/prometheus/client_golang@v1.14.0/prometheus) package. Individual components implementing the [`health.Checker`](https://github.com/ava-labs/avalanchego/blob/v1.10.5/api/health/checker.go#L11) interface can be monitored for health status if registered with the [`Health`](https://github.com/ava-labs/avalanchego/blob/v1.10.5/api/health/health.go#L31) service. The `snow/networking/tracker` package implements tracking of CPU and disk resource usage.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Decision logic apart from its driver**: the component that decides which blocks are preferred and accepted is separate from the engine that handles messages, outstanding requests, and missing dependencies, so the core of the protocol stays free of communication concerns.
+- **Sequential core, concurrent edges**: the protocol logic is purely sequential, with all its inputs (network messages, timeouts, local notifications) serialized from outside; messages that don't touch the protocol state bypass this and are processed concurrently.
+- **Explicit causal dependencies**: work that cannot proceed yet, such as a block with a missing ancestor, is registered with the dependencies it awaits and gets notified once each is either fulfilled or abandoned. Messages can thus arrive in any order, and pending work doesn't linger when its precondition will never hold.
+- **Timeouts as messages**: each outgoing request is registered together with a failure message, which is delivered locally if no response arrives in time. The protocol logic thus handles a missing response like any other input, without managing timers.
+- **Local node as an ordinary peer**: messages a node addresses to itself are routed directly back to its own inbound path, so the protocol logic needs no special case for its own participation.
+- **Load attributed to peers**: the CPU time spent on processing each peer's messages is tracked, and messages from peers exceeding their share are postponed. This limits resource exhaustion attacks by actual processing cost rather than by message count or size.
+- **Overload handled by policy, not blocking**: message queues are unbounded, so enqueueing never blocks; their growth is contained by throttling and by dropping messages, including those whose deadline has passed and that no longer matter.
