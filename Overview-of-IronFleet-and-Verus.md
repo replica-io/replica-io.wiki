@@ -63,3 +63,18 @@ The SMT encoding is kept lightweight in Verus: spec functions map directly to SM
 
 1. <a id="note-1"></a>C. Hawblitzel, J. Howell, M. Kapritsos, J. R. Lorch, B. Parno, M. L. Roberts, S. Setty, B. Zill, [IronFleet: Proving Practical Distributed Systems Correct](https://doi.org/10.1145/2815400.2815428), SOSP 2015.
 2. <a id="note-2"></a>A. Lattuada, T. Hance, C. Cho, M. Brun, I. Subasinghe, Y. Zhou, J. Howell, B. Parno, C. Hawblitzel, [Verus: Verifying Rust Programs using Linear Ghost Types](https://doi.org/10.1145/3586037), OOPSLA 2023.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Distributed system specified as a centralized one**: correctness of a distributed implementation can be stated as refinement of a simple, logically centralized state machine. Relating the two only through externally visible behavior keeps the spec small enough to audit and leaves the implementation free in its internal state and structure.
+- **Distributed and local reasoning kept apart**: with an abstract protocol model between the spec and the code, interaction across hosts is reasoned about without implementation detail, while each host's code is checked against the protocol on its own.
+- **Atomicity by reordering**: hosts observe each other only through messages, so if each host step does all its receives before any sends, any real interleaving is equivalent to one where steps run one at a time. Concurrency then matters only at the protocol level, and host code can be verified as sequential.
+- **Time as a hidden causal dependency**: reading a clock, blocking on a receive, or finding no message to receive constrains the order of events across hosts even without communication. A host step can therefore be treated as atomic only if it contains at most one such operation, after all receives but before any send.
+- **Network as a history of sent messages**: modeling the network as the set of all messages ever sent accounts for arbitrary delay, duplication, and reordering. It also simplifies proofs, because facts about a set that only grows are easier to preserve than facts about mutable state.
+- **Always-enabled actions**: defining each action as "do it if possible, otherwise explicitly do a no-op" reduces fairness to running every action infinitely often, which a simple round-robin scheduler ensures. This avoids having to characterize when an action is enabled, a difficult part of liveness proofs.
+- **Ownership simplifies verification**: without mutable aliasing, a mutable reference can be treated as a pair of values, before and after, so imperative code can be verified almost as if it were functional, with no model of the heap.
+- **Permissions as linear ghost values**: the right to access a resource can be represented by a value that exists only for verification and can be moved or consumed but never duplicated. Ownership checking then tracks access rights like any other data, so even code with raw pointers or shared mutable state can be verified without complicating the logic for automated solvers or adding run-time cost.
+- **Synchronization as divisible ghost state**: a custom synchronization scheme can be verified by modeling it as a verification-only state machine, whose state is split into tokens owned by different threads. A thread takes steps using only the tokens it holds, while the state machine's invariants ensure that such local steps keep the whole consistent.
+- **Specs, proofs, and code in one language**: when all three share the same syntax and type checker, and specs and proofs are erased at compilation, verification becomes part of ordinary development rather than a separate activity with its own notation.
