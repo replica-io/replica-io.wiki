@@ -887,3 +887,17 @@ The experimental [`Pipe`][streamly-pipe] is two-ended and unidirectional, switch
 
 [streamly-bracket]: https://hackage.haskell.org/package/streamly-0.11.1/docs/Streamly-Data-Stream-Prelude.html#v:bracket
 [streamly-finally]: https://hackage.haskell.org/package/streamly-0.11.1/docs/Streamly-Data-Stream-Prelude.html#v:finally
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Streams and processors are dual**: a pipeline can be built either from streams as values, transformed by plain functions, or from processors as values, connected end to end. Both are equally expressive, but streams get composition and its laws for free from functions, whereas processors need dedicated operators with laws of their own.
+- **One component type for all roles**: producers, transformers, consumers, and complete pipelines can all be special cases of a single component type that exchanges requests and responses with its neighbors on both sides. Each role results from closing some of the ends, which the type system can enforce.
+- **Composition as filling holes**: in a component's code, sending and receiving are like holes: the code says when they happen, but not what they do. Connecting components fills the holes, e.g., a send can run a loop body or resume another component. Each way of filling them obeys simple algebraic laws, so pipelines can be refactored safely.
+- **Demand as data**: a component with several inputs can state which of them it is ready to accept next, including whichever comes first, and leave it to a separate driver to obtain one. This keeps the concurrency mechanics out of the component's logic.
+- **Backpressure follows from coupling**: synchronous handoff between components bounds memory inherently, with push or pull only determining which side holds the initiative. Only across an asynchronous boundary does demand have to be signalled explicitly.
+- **Interaction protocol as grammars plus an invariant**: the protocol between a producer and a consumer that signal asynchronously can be specified as a grammar of allowed signals for each direction, coupled by a single invariant: never more elements delivered than requested. The same invariant bounds the consumer's buffer.
+- **Description separate from execution**: a pipeline can be an immutable description that does nothing until run, so the same logic can be fused into a single loop or split by asynchronous boundaries into concurrently running parts. Structure that only emerges at run time rules out such fusion and costs an indirection at each step.
+- **Conditions for safe feedback**: a cycle between components stays live only if something can put a first element into it, and bounded only if its components don't keep emitting more than they consume.
+- **Cleanup independent of completion**: when one side of a composition finishes first, the other may simply be abandoned and never reach its own end. Releasing resources therefore has to be guaranteed from outside the component's own control flow, e.g., by an enclosing scope.
