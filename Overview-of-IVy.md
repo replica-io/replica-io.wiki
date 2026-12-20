@@ -31,3 +31,16 @@ IVy performs automated _assume-guarantee reasoning_ by [generating verification 
 ## Notes
 
 1. <a id="note-1"></a>IVy was introduced in a PLDI'16 paper "[Ivy: safety verification by interactive generalization](https://www.semanticscholar.org/paper/Ivy:-safety-verification-by-interactive-Padon-McMillan/761cb3a6829060c4e0e9cd4f9bf7096c24bee841)"
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Language designed for decidability**: the modeling language is restricted so that proof obligations tend to fall into a decidable fragment of logic, and those that don't are rejected with an explanation. This makes automated verification predictable, instead of dependent on solver heuristics and prone to timeouts.
+- **Modularity as a means of proof automation**: each component is verified separately, relying only on the specifications of the others. This can keep every individual proof decidable even when a proof about the whole system would not be.
+- **Invariants discovered from counterexamples**: the developer proposes an inductive invariant, the tool shows a minimal concrete counterexample to induction, and the developer generalizes from it to adjust the invariant. Checking is automated, while human insight is applied where a proof visibly fails.
+- **Assertions that assign responsibility**: a condition at an interface is stated as an obligation of either the caller or the callee. This simple distinction is what allows verifying each side in isolation.
+- **Specifications as synchronized observers**: a specification can be a separate stateful component whose actions run in sync with those of the component it observes. It can thus express properties over the history of interactions without touching the implementation, and is left out of the executable code.
+- **Concurrency as interleaved atomic reactions**: a program only reacts to calls from its environment, which can come in any order, but each runs to completion before the next. Invariants then need to hold only between reactions, not within them.
+- **Abstract types with minimal axioms**: a type starts out with almost no assumed properties, and only those a proof actually needs are added as axioms. This avoids burdening the prover with needlessly powerful theories.
+- **One model from bug finding to code**: the same model is first checked on bounded executions to catch mistakes cheaply, then proved correct for unbounded ones, and finally turned into executable code and test oracles for checking components against their specifications.
