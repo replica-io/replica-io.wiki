@@ -65,3 +65,17 @@ Rust's type-system features are used only in part. In Noise Explorer's generated
 
 1. <a id="note-1"></a>T. Perrin, [The Noise Protocol Framework](https://noiseprotocol.org/noise.html), revision 34, 2018-07-11.
 2. <a id="note-2"></a>N. Kobeissi, G. Nicolas, K. Bhargavan, [Noise Explorer: Fully Automated Modeling and Verification for Arbitrary Noise Protocols](https://eprint.iacr.org/2018/766), IEEE EuroS&P 2019.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Protocol as a minimal description**: a protocol is written as just a short sequence of messages in a tiny token language; one fixed set of processing rules, designed and scrutinized once, determines all the intricate state handling.
+- **Uniformity over expressiveness**: deliberately restricting what can be expressed gives a whole family of protocols the same form, which makes them easy to compare and to analyze by the same means.
+- **Guarantees read off the description**: the security properties of each message follow from the steps that precede it in the protocol description; they are graded per message and grow as the protocol progresses, rather than being stated only for the protocol as a whole.
+- **Well-formedness as typing**: the validity rules for protocols can be expressed as typing rules, where each step is checked against the context of the steps so far and extends it; invalid designs are rejected before any model or code is generated.
+- **Model and code from one source**: the same short description generates both a formal model, verified automatically, and a small, readable implementation, so the two correspond by construction.
+- **Protocol description as a type**: a fixed sequence of messages reads as a session type, from which a type for each stage of the protocol can be derived, so that the compiler rejects steps taken out of order.
+- **Agreement on history by hashing**: each party keeps a running hash of the agreed context and all messages so far, and cryptographically binds every further message to it; any divergence between the parties' views then makes the protocol fail, with no explicit comparison.
+- **Composition by continuation**: switching to another protocol midway needs no special construct, because a message already received can be treated as prior knowledge that the next protocol starts from.
+- **Guarantees stop at protocol boundaries**: analyzing each protocol separately doesn't cover negotiating which one to run or switching between them, so the complexity avoided within a protocol returns where protocols are combined.
