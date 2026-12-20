@@ -20,3 +20,15 @@ The generic _interception_ mechanism allows grouping and scoping activations wit
  - any combination of the above.
 
 Dynamic behavior in Varda is expressed in a Turing-complete imperative _orchestration_ sub-language, which concerns with runtime interactions between components. It provides means for spawning activations and interconnecting their ports with channels, maintaining local state, sending messages, invoking implementations, etc. The orchestration performs static and runtime checks and automatically generates interaction glue code.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Architecture as code**: the system's components, their interfaces, placement, and interactions are described in a formal language, from which a compiler both checks the design and generates the communication code, instead of leaving the architecture implicit in handwritten glue.
+- **Orchestration apart from computation**: creating components, connecting them, and exchanging messages is expressed separately from the computation inside them, which plugs in as opaque external implementations behind declared interfaces.
+- **Concurrency only between components**: each component instance runs sequentially and is the smallest unit of both concurrency and distribution, so all concurrency is confined to communication between instances.
+- **Protocols as types**: the allowed order and types of messages between two parties are specified as a session type of the channel connecting them, so a component's interface captures its communication behavior, not only its message formats, and conformance can be checked statically.
+- **Channels as first-class values**: channels can themselves be sent in messages, so the communication topology can change at run time while staying typed.
+- **Explicit network assumptions**: guarantees such as reliability and ordering can be specified per channel as part of the architecture, rather than fixed globally or buried in the implementation.
+- **Interception scopes**: a group of components can be enclosed in a scope whose generic logic mediates all communication crossing its boundary, without being able to arbitrarily change the protocols. This single mechanism can express redirection, access control, or added metadata separately from the components' own logic.
