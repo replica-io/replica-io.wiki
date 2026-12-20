@@ -7,3 +7,12 @@ Rho-calculus is a reflective, higher-order [process calculus](https://en.wikiped
 The sole atom in ρ-calculus grammar is the null process, out of which can be constructed processes of different shapes, which being quoted give rise to names. Central is the notion of name equivalence, which is crucial for defining substitution and synchronization rules. Name equivalence in ρ-calculus is defined in terms of structural congruence over processes. It's worth mentioning that the set of names in ρ-calculus is _global_, so it is impossible to guard terms from potentially exposing communication in a context.
 
 Rholang allows expressing programs based on ρ-calculus. It defines syntax for quoting and de-quoting processes, parallel composition of processes, sending and receiving processes over names, which act as asynchronous, unordered buffers, as well as some syntactical sugar and extensions. Most notably, Rholang provides a syntax for introducing new names that cannot be otherwise constructed within the language; this appears similar to restriction in π-calculus, which is not present in pure ρ-calculus.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Everything is a process**: programs consist solely of concurrent processes interacting by asynchronous, unordered message passing; concurrency is the foundation rather than an addition to a sequential core, and no order is imposed beyond causality.
+- **Names made of processes**: the channel names over which processes communicate need not be a separate primitive; a name can be a process in quoted form, so both processes and names are built up from a single atom, the process that does nothing.
+- **Passing channels is passing code**: if a channel name is a quoted process, whoever receives the name can also unquote and run it; this makes processes higher-order, so recursion and replication can be expressed through communication, without dedicated primitives.
+- **Privacy requires unforgeable names**: if names are identified by their structure, anyone can construct any name, so no communication can be protected from outside interference; isolation needs a separate way to create fresh names that cannot be constructed otherwise.
