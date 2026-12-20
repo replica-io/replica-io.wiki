@@ -14,3 +14,13 @@ There is a construct, _do/undo_, which allows do some computation, then use the 
 
 Arrow supports _functions_. In addition to passing arguments by reference, like in Janus, Arrow supports passing arguments by value. In order to avoid problems with de-allocation of arguments passed by value, they cannot be modified. So function parameters are explicitly qualified as `ref` or `const`. Functions in Arrow, unlike in Janus, can exit and return the result to the caller at any point. This is achieved with the `result` and `exit if`/`enter if` statements. The `result <expr>` statement simply sets up the return value, and it is an inverse of itself. The `exit if <expr>` statement specifies conditional exit points, and `enter if <expr>` is its inverse. Exit conditions are required to be disjoint, so only one of the conditions will be true, and the inverse function starts execution from that point. It is worth noting that Arrow disallows traditional recursive functions. A possible solution discussed in the paper relies on tail-call optimization to support tail-recursive functions with a different form of the exit statement: `exit into <fn> if <cond>`  (and its inverse `enter from <fn> if <cond>`), which can only appear at the end of
 function (at the beginning of the inverse function).
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Reversibility by construction**: if every basic step of a language has an inverse, so does any program composed of them; the same code runs forward to produce the output and backward to reconstruct the input.
+- **No implicit loss of information**: a step can be undone only if it destroys no information, so plain assignment, which discards the old value, gives way to invertible updates, and lossy data types are excluded.
+- **Symmetric control flow**: just as a condition selects the path where execution splits, an asserted condition tells which path was taken wherever paths merge, be it after a branch, in a loop, or at a function's exit; running in reverse simply swaps the two roles.
+- **Deallocation as the inverse of allocation**: a local variable is introduced with a known value and can be discarded only by stating the value it holds at that point, so temporary state never disappears silently and the reverse execution can restore it.
+- **Compute, use, uncompute**: once an intermediate result has been used, it can be cleaned up by automatically running the computation that produced it in reverse, rather than by discarding it.
