@@ -144,3 +144,14 @@ This is the method `get_block_number` which is loaded into respective peers' run
      }
  }
 ```
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Distributed interaction as a single program**: one program describes the whole interaction, stating explicitly which peer performs each step, so the overall flow is visible in one place rather than scattered across the code of individual peers.
+- **Coordination separate from computation**: a small dedicated language expresses only where, in what order, and with what parallelism operations run; the operations themselves are isolated modules that it merely calls.
+- **Program travels with its state**: each message carries both the program and the results obtained so far; a peer executes its part and passes the updated message on, so no central coordinator has to drive the execution.
+- **Mergeable execution state**: the results accumulated during a distributed execution form a CRDT, so the states of branches executed concurrently on different peers can be combined without additional coordination.
+- **Waiting for results, not for branches**: parallel branches add their results to a shared collection, and synchronization is expressed as waiting until the collection holds enough of them, rather than as joining particular branches.
+- **Self-certifying execution history**: peers sign the results they contribute to the execution state, so the state itself proves who executed what.
