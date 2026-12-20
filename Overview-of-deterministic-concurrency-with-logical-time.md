@@ -146,3 +146,18 @@ _Note: pictures and code snippets are taken from: [Lohstroh, M., Menard, C., Bat
 
 1. <a id="note-1"></a>Lohstroh, M., Menard, C., Bateni, S. and Lee, E. A. (2021) [Toward a Lingua Franca for Deterministic Concurrent Systems](https://doi.org/10.1145/3448128). ACM Transactions on Embedded Computing Systems, 20(4), Article 36.
 2. <a id="note-2"></a>Lee, E. A., Bateni, S., Lin, S., Lohstroh, M. and Menard, C. (2021) [Quantifying and Generalizing the CAP Theorem](https://arxiv.org/abs/2109.07771). arXiv:2109.07771.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Determinism is a property of the model**: whether a system is deterministic depends on what counts as its state, inputs, and behavior, not on its physical realization. With a suitable choice, even a geo-distributed system can be deterministic.
+- **State the intended order, leave the rest open**: if a program expresses exactly the order that matters, through logical time and declared dependencies, every schedule respecting it yields the same behavior. Parallel and distributed execution then doesn't cost determinism, and nondeterminism appears only where explicitly asked for.
+- **Behavior includes ordering**: nondeterministic components with the same input–output relation can behave differently once composed, so a compositional notion of behavior has to cover the order of events, not just the results.
+- **Nondeterminism captured at the boundary**: arrival times of external events and outcomes of random choices can be recorded as inputs on entry to the system. Everything inside is then a deterministic function of them, so any run can be reproduced.
+- **Coordination separate from computation**: components interact only through ports, and each event handler declares which ports it uses. Together with logical time, these declarations let the runtime enforce the right order of execution, treating the code inside the handlers as opaque. A handler has to declare even the ports it uses only sometimes; this may cause unnecessary waiting, but never an incorrect order.
+- **Definitive absence**: processing events in logical time order makes it possible to know that a message is absent at a given time, not merely late. Components can then react to absence deterministically, which blocking reads on streams don't allow.
+- **Many logical timelines**: logical time need not be global; parts of a system can advance along their own timelines, coordinated only where they interact, so slow work in one part doesn't hold back the others.
+- **Ordering by waiting instead of messaging**: given bounds on clock error, latency, and execution time, a node can decide locally, as in Ptides, when it is safe to process a timestamped event, with no extra coordination messages. Because the bounds are explicit, their violation is detectable as an event arriving out of order.
+- **Consistency vs. availability as a matter of degree**: how long a node waits for possibly delayed events before proceeding turns the CAP trade-off into a quantitative one between inconsistency, unavailability, and latency, where a partition is just unbounded latency.
+- **Timing for safety vs. for liveness**: ordering events by timing bounds makes consistency depend on timing assumptions, whereas BFT protocols typically rely on them only for liveness. Under Byzantine faults, the timestamps themselves would need agreement.
