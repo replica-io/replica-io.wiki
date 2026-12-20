@@ -92,3 +92,14 @@ These methods get called through various methods of `BeaconChain`, e.g. when pro
 ### Tracing and Controlling Execution
 
 Lighthouse uses the [`slog`](https://docs.rs/slog/latest/slog/) crate for logging diagnostic messages augmented with key-value data context, using tree-structured loggers. The code extensively collects various metrics based on the [`prometheus`](https://docs.rs/prometheus/latest/prometheus/) crate. There is apparently no specific mechanism for controlling execution.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Time as an explicit input**: the core consensus logic never reads a clock; the passage of time is one of the few protocol events that update its state, delivered by the caller just like a received block or vote.
+- **Protocol meaning governs overload handling**: pending messages wait in bounded queues, separate for each kind of work; which kind is processed first, and whether a full queue drops the new message or the oldest one, depends on what the messages mean to the protocol. Where they lose value with age, the freshest are kept.
+- **Deferring premature messages**: a message that arrives before what it depends on is neither rejected nor left to block others; a dedicated component holds it and resubmits it once the dependency arrives or a delay expires, which keeps out-of-order arrival apart from normal processing.
+- **Retention bounded by relevance**: outgoing messages that cannot be sent for lack of peers are kept for retry with an expiry time set per message type, rather than a limit on their number, so they are held only as long as they still matter to the protocol.
+- **Validation feedback to the network layer**: gossip dissemination is generic, but only the protocol can tell whether a message is valid; so it reports a verdict on each one, which decides whether the message is relayed further and affects the sender's reputation.
+- **Diagnostic context following the component structure**: each service derives its execution context, including the logger, from its parent's and adds its own name, so log records show where they come from without extra effort in the code.
