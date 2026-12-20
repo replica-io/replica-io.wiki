@@ -63,3 +63,15 @@ Communication between nodes in PSync is handled by the runtime. Protocol instanc
 ### Tracing and Controlling Execution
 
 The PSync runtime performs simple diagnostic logging; the framework doesn't seem to provide any further functionality for tracing or controlling protocol execution.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Communication-closed rounds**: if a protocol proceeds in rounds, and messages only count within the round they were sent in, its logic can be written as if communication were synchronous, leaving the actual asynchrony to the runtime.
+- **Faults as unheard nodes**: node and network faults need not be modeled separately, as in the Heard-Of model; both show up in which nodes one hears from in a round. Assumptions about failures and synchrony then become constraints on the sizes of these sets.
+- **Progress as a separate concern**: when to move on to the next round can be decided separately from how the state changes at the end of it. With the conditions for moving on expressed as composable values, different synchronization policies, including Byzantine fault-tolerant ones, can be built from a few primitives and applied to different rounds.
+- **Synchronous structure without lock-step waiting**: if received messages are processed one by one, and each can change the condition for ending the round, a node can move on as soon as it has received enough. This allows asynchronous optimizations without giving up the simple round structure.
+- **Invariants only at round boundaries**: when rounds can be reasoned about as if executed in lock-step, inductive invariants only need to hold between rounds, not at every possible interleaving of events. This helps make automated checking of both safety and liveness decidable, within a restricted logic.
+- **Verification model derived from code**: the formal transition relation can be extracted from the protocol's implementation itself, so there is no separate model to write and keep in sync. The price is restricting that code to a subset of the language.
+- **Message lifetime bound to the round**: since messages are irrelevant outside their round, the runtime can discard them once the round ends, with no garbage collection logic in the protocol.
