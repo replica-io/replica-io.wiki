@@ -80,3 +80,17 @@ The guarantees cover safety only, in line with the cost of step-indexing noted a
 
 1. <a id="note-1"></a>R. Jung, R. Krebbers, J.-H. Jourdan, A. Bizjak, L. Birkedal, D. Dreyer, [Iris from the ground up: A modular foundation for higher-order concurrent separation logic](https://doi.org/10.1017/S0956796818000151), JFP 2018.
 2. <a id="note-2"></a>M. Krogh-Jespersen, A. Timany, M. E. Ohlenbusch, S. O. Gregersen, L. Birkedal, [Aneris: A Mechanised Logic for Modular Reasoning about Distributed Systems](https://doi.org/10.1007/978-3-030-44914-8_13), ESOP 2020.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Ownership rules out interference**: in separation logic, an assertion can claim ownership of a resource, not only state a fact about it. Since nobody else can affect what one owns, each concurrent part can be verified on its own, without considering interleavings.
+- **Synchronization as ownership transfer**: concurrent parties share resources by agreeing on an invariant, through which one party gives up a resource and another obtains it. The code shows only synchronization, e.g., acquiring and releasing a lock; the transfer itself exists only in the reasoning.
+- **Logical rather than physical separation**: how state is divided between parties need not match its physical layout. They can operate on the same physical state and still be reasoned about independently, as long as they own logically disjoint parts of it.
+- **Ownership and knowledge unified**: both are resources in the same algebraic sense, differing only in how they combine. Ownership is exclusive, whereas knowledge can be freely duplicated and never invalidated by others, such as the fact that a write-once variable has been set to a certain value.
+- **Coordination patterns without built-in support**: permissions, histories, and state machines governing shared state can all be expressed with just two ingredients: user-defined logical state that exists only in proofs, and invariants that tie it to the physical state.
+- **Same reasoning for threads and nodes**: a contract on the messages accepted at a network address can play the role that an invariant plays for shared memory, with messages transferring ownership between nodes. Each node is then verified on its own, its internals hidden, and the proofs compose into a proof of the whole system.
+- **Requests that specify the expected replies**: a request can carry the contract that its reply has to satisfy. Request-response interaction is thus specified without a global view of the conversation.
+- **Program logics derived from a minimal core**: only a small base logic, which knows nothing about programs, needs to be proven sound directly. Program specifications, invariants, and support for particular languages or distributed systems are defined on top, so they can be combined and adapted without a new foundation each time.
+- **Expressive invariants at the cost of liveness**: letting invariants refer to arbitrary propositions, including themselves, is paradoxical unless each such reference holds only one computation step later, which is known as step-indexing. But reasoning up to a finite number of steps covers only simple safety properties; liveness requires extra machinery, such as proving that the program refines a more abstract model.
