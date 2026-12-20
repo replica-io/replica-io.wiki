@@ -61,3 +61,17 @@ Mir comes with a simple [discrete event simulation runtime](https://github.com/c
 #### Nondeterminism
 
 For effective debugging with event tracing and to achieve reproducible testing under simulation, the module behavior should be fully deterministic, e.g. produce the same sequence of output events processing the same sequence of input events, though this is not enforced in any way. Since some aspect of the Go language are inherently nondeterministic, e.g. iterating over maps, Mir provides [some utility functions](https://github.com/consensus-shipyard/mir/blob/92a1b7004d4d623a6b3873890400907f4227858a/pkg/util/maputil/maputil.go) to avoid that kind of nondeterminism.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Side effects behind events**: networking, storage, timers, and cryptography are components like any other, reached only by exchanging events. This keeps protocol logic free of I/O and reduces the runtime to running components and dispatching events between them.
+- **Asynchronous event sources kept distinct**: components that merely react to input events, synchronously, are kept distinct from those that also produce events on their own, such as the network and timers. Events thus originate asynchronously only at a few explicit places.
+- **Backpressure at the sources**: when too many events are queued within a node, it stops accepting new ones from the components that originate them, such as the network. This keeps all internal queues from growing without bound by controlling only where events enter.
+- **Rules over state, not only events**: besides handlers for specific events, protocol logic can include rules that run after each event or batch of events and check for a condition on the state. This allows expressing `upon <condition>` rules from pseudocode directly in a general-purpose language.
+- **Context preserved across request and response**: the requester's local context is saved when a request is issued and restored for handling the response. This brings some of the convenience of a call to purely event-driven code, without blocking.
+- **Garbage collection by a numeric threshold**: each disposable piece of state is tagged with a number, and everything tagged below a given threshold is dropped at once. One component can thus tell others what is obsolete without knowing what state they hold.
+- **Execution as an event trace**: since components interact only through serializable events, recording them at the point of dispatch captures a node's execution, which can then be inspected, modified, and replayed.
+- **Simulation without runtime support**: randomized yet reproducible testing of production code in simulated time only takes replacing the timer and network, and wrapping components to control their scheduling. The runtime itself needs no special support for it.
+- **Determinism undermined by the language**: replay and reproducible simulation rely on components being deterministic, but ordinary language features, such as iteration over unordered maps, can silently break that.
