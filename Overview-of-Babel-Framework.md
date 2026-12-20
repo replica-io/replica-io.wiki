@@ -67,3 +67,14 @@ Additional channel implementations can be registered within Babel core using the
 
 Babel uses the [`log4j`](https://logging.apache.org/log4j) package to emit diagnostic log messages; it also collects some metrics implemented in the [`metrics`](https://github.com/pfouto/babel-core/tree/0.5.03/src/main/java/pt/unl/fct/di/novasys/babel/metrics) package. It does not seem to support functionality to otherwise trace or control execution of the protocol.
 
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Sequential components, concurrent system**: each protocol component is a state machine that handles one event at a time and interacts with others only by passing messages. Components run concurrently, yet the logic within each one stays sequential.
+- **Every input is an event**: a component receives network messages, expired timers, and interactions with other local components in the same way, as events from a single queue. Time thus needs no special treatment in the protocol logic.
+- **Communication guarantees as a pluggable abstraction**: protocols communicate over the network through interchangeable kinds of channels that differ in their properties and guarantees, possibly including failure detection. A protocol can thus build on stronger communication than best-effort message delivery without implementing it itself.
+- **Communication outcomes visible to the protocol**: the communication layer reports not only received messages, but also whether an outgoing message was sent or failed. Abstracting the network away doesn't have to mean hiding what happens in it.
+- **Notifications alongside requests**: besides one-to-one requests and replies, components within a node can interact through one-to-many notifications, where a component announces what happened without knowing which others depend on it.
+- **Queues between components need flow control**: decoupling components with event queues leaves open what happens when one can't keep up. Unbounded queues can grow without limit, whereas simply blocking on full ones may stall unrelated events or cause deadlocks.
+- **Dynamic structure hinders verification**: registering components and event handlers at runtime is flexible, but makes formal verification much harder than a statically defined structure would.
