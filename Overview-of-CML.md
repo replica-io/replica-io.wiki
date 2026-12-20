@@ -44,3 +44,16 @@ In the original design, the abort handler was a callback spawned in a new thread
 ## Notes
 
 1. <a id="note-1"></a>J. H. Reppy, [CML: A Higher-order Concurrent Language](https://people.cs.uchicago.edu/~jhr/papers/1991/pldi-cml.pdf), PLDI 1991.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Concurrency as program structure**: concurrency is primarily a way to structure programs, not a means of parallel speedup; implementing inherently concurrent (interactive, distributed) systems sequentially ends up simulating concurrency with event loops and callbacks.
+- **Abstraction conflicts with selection**: wrapping an interaction protocol in a function ensures its correct use, but also hides where it blocks, so the caller cannot wait on it alongside other alternatives, such as a timeout.
+- **Synchronous operations as first-class values**: separating the description of a potentially blocking operation from performing it makes such operations composable, much like functions; a user-defined protocol can then be offered as an alternative in a choice just like a built-in communication primitive.
+- **Symmetric choice**: waiting on alternatives needs to cover sending as well as receiving; even a simple buffer must offer to accept a new message and to deliver an old one at the same time.
+- **Explicit commit point**: a multi-step protocol used as an alternative in a choice needs a designated step at which it is chosen, and which step that is matters. For example, racing a remote call against a timeout is pointless if the call is chosen once the request is accepted rather than when the reply arrives.
+- **Compensation instead of rollback**: only the communication at the commit point is atomic. Steps before it are speculative, with effects visible to others even if the alternative is not chosen; nothing is undone automatically, so undoing them takes explicit compensating actions.
+- **Cancellation as an ordinary event**: not being chosen can itself be an event that the counterparty waits on along with other alternatives, so handling cancellation needs no separate mechanism, such as callbacks.
+- **Dropping is not cancelling**: an operation that may have made partial progress before losing a choice needs a defined way to cancel it; silently discarding it at an arbitrary intermediate step is the root of the cancellation safety problem.
