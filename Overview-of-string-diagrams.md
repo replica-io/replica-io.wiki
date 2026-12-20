@@ -271,3 +271,18 @@ String diagrams can also be generalized to _higher dimensions_, e.g., _surface d
 One can also reason about string diagrams with _inequalities_, which requires an SMC with _partially ordered_ morphisms, as well as _monotone_ composition and monoidal product.
 
 _Note: pictures and some phrases are taken from: [Piedeleu, R. and Zanasi, F. (2025) An Introduction to String Diagrams for Computer Scientists. Cambridge: Cambridge University Press (Elements in Applied Category Theory).](https://doi.org/10.1017/9781009625715)_
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Pictures as formal syntax**: a diagram of boxes and wires can be both a graph and an algebraic term. Visual reasoning about a system is then as rigorous and compositional as reasoning about a textual formal language.
+- **Only connectivity matters**: diagrams are equal whenever their boxes are connected in the same way, no matter how they are drawn or assembled. Independent parts thus have no relative order, whereas a textual term has to impose an incidental one.
+- **Composition without variables**: operations have any number of inputs and outputs, and are combined by just two forms of composition, sequential and parallel. Data flow is expressed by connecting outputs to inputs rather than by naming values.
+- **Explicit resource use**: by default, each wire is used exactly once. Duplicating, discarding, and merging are not implicit but separate operations with their own laws, added only where needed.
+- **Expressiveness as a choice of laws**: adding a few primitives and equations to a minimal core, e.g. for crossing, copying, looping, or bending wires, yields a whole family of languages, each suited to a different class of systems.
+- **Incompatible capabilities**: features that are useful separately can make a language meaningless when combined. E.g., if anything can be freely copied and discarded (cartesian category), and inputs can also be freely turned into outputs (compact closed category), then all diagrams of the same type become equal.
+- **Recursion and feedback as loops**: connecting an output back to an input, as in traced monoidal categories, expresses iteration and recursion. Normally, a loop that only passes a value through is the same as a plain wire; without this law, known as yanking, going around the loop can count as a step, so that the output is fed back into the next step rather than the current one.
+- **Direction as a secondary notion**: if wires can be bent, any input can be turned into an output and vice versa, so the division into inputs and outputs is a matter of perspective rather than intrinsic to an operation.
+- **Meaning fixed by the primitives**: interpreting the primitive operations, consistently with the equations, determines the meaning of every diagram. The same diagrams can thus be interpreted in different domains, e.g. as functions or as relations.
+- **Graphs for computation**: equations between diagrams can be applied as local rewriting rules in any context. Representing diagrams as graphs rather than terms makes this practical, since there is no need to search through equivalent ways to write the same diagram.
