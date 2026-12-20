@@ -174,3 +174,15 @@ Replica needs to be runtime agnostic, meaning it shouldn't be bound to a specifi
 ---
 
 Ideally, we'd like to combine the simplicity of `smol` with scalable high-performance concurrency and parallelism of `tokio`.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Asynchronous computations as inert values**: a Rust future does nothing until polled, which separates describing an asynchronous computation from deciding when and where it runs.
+- **Runtime outside the language**: a language can define only how asynchronous computations are expressed and leave executing them to ordinary libraries, as Rust does. Runtimes with different priorities can then coexist.
+- **Execution separate from waiting for events**: an executor only runs tasks that can make progress, while a reactor only watches for external events, such as I/O and timers. All that links them is a wakeup signal, which makes a waiting task runnable again.
+- **Cooperative multitasking**: a task gives up control only where it waits, e.g., at `.await`, and is resumed once what it waits for is ready. A few threads can thus serve many tasks, with no thread blocked while waiting.
+- **Scheduling as a separable policy**: the same task model can run under different schedulers. E.g., work stealing across threads scales to high concurrency, whereas single-threaded or round-robin scheduling trades some of that performance for simplicity.
+- **Small core, optional parallelism**: a practical runtime can be as small as a single-threaded executor with a thin reactor, with multi-threading added only when needed.
+- **Coupling through I/O**: any runtime can run any future, but sockets, files, and timers are tied to the runtime that watches for their events, and so is every library using them. A framework can avoid this coupling by staying runtime-agnostic and letting its users choose.
