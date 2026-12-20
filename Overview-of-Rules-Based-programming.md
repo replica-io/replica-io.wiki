@@ -63,3 +63,17 @@ A few abstractions help make the rules-based approach practical:
 
 1. <a id="note-1"></a>R. Stutsman, C. Lee, J. Ousterhout, [Experience with Rules-Based Programming for Distributed, Concurrent, Fault-Tolerant Code](https://www.usenix.org/conference/atc15/technical-session/presentation/stutsman), USENIX ATC 2015.
 2. <a id="note-2"></a>R. Stutsman, C. Lee, J. Ousterhout, [talk slides](https://files.usenix.org/s3fs-public/conference/protected-files/atc15_slides_stutsman.pdf), USENIX ATC 2015.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Imposed order is hidden coupling**: sequential code fixes the order of steps beyond what real dependencies require, and that excess surfaces as deadlocks and brittle error paths; order should stay unconstrained unless a dependency demands it.
+- **Rules instead of an algorithm**: with many requests in flight and faults undoing completed work, there is no single sequence to write down. Behavior can instead be described as a set of small independent steps, each enabled by a predicate on the state, with the execution order emerging from how the state evolves.
+- **React to state, not to events**: events only update the state, and the state alone determines what to do next. Code then responds to what remains to be done rather than to each individual change, so merged or reordered events matter less.
+- **Nondeterminism only between steps**: if steps never block and nothing can interfere with a step once it has started, each is plain deterministic code; anything that has to wait is split into separate steps.
+- **Goals as state predicates**: unlike an invariant, which must always hold, a goal states where the system is heading. Events may invalidate it at any time, and steps then run until it holds again.
+- **Recovery as state reset**: a failure handler can simply reset the affected state and let the normal rules redo the lost work; if steps are safely repeatable, no separate recovery path is needed.
+- **Asynchronous completion as state**: a pending operation can be kept as an object in the state, its completion tested like any other condition, whereas callbacks would need to synchronize with the rest of the logic.
+- **Concurrency without parallelism**: coordination code mostly waits on outstanding requests, so its concurrency comes from those requests rather than from its own execution; it can run in a single thread, without internal locking.
+- **Code shaped like a specification**: guarded state transitions are also how TLA+ and model checkers describe systems, so writing code this way could narrow the gap between specification and implementation.
