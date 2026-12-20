@@ -135,3 +135,15 @@ The model provides independence, but locality and grouping of work have to be en
 ## Notes
 
 1. <a id="note-1"></a>V. Taelin, [HVM2: A Parallel Evaluator for Interaction Combinators](https://github.com/HigherOrderCO/HVM2/blob/654276018084b8f44a22b562dd68ab18583bfb5b/paper/HVM2.pdf), Higher Order Company, 2024 (work in progress).
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Computation as local graph rewriting**: a program can be a graph that evolves by small, local rules, with no call stack or other central control. Parallelism then follows from the program's structure rather than being added explicitly.
+- **A tiny universal core**: three kinds of nodes and two symmetric patterns of interaction, where matching nodes cancel out and non-matching ones pass through and copy each other, suffice to express any computation while preserving its parallelism.
+- **Order independence by construction**: if each node can take part in at most one rewrite at a time, and at most one rule applies to it, rewrites never conflict. The result and the total amount of work are then the same in any order, so scheduling affects performance, not correctness.
+- **Ownership from linearity**: when every value is used at most once, and copying is an explicit step, whoever performs a rewrite exclusively owns the data involved. It can thus update the data without locks and free it once consumed, with no need for global garbage collection.
+- **Synchronization as a one-time handover**: when two parallel rewrites share a wire, neither can reconnect it alone. A single atomic exchange settles it: whoever comes first leaves its new end and moves on, and the second picks it up and connects the two, with the same outcome either way.
+- **Alternatives as first-class data**: copying, which puts one value in many places, has a natural dual, superposition, which puts many values in one place. A function can thus be applied to many alternatives at once, doing the work that doesn't depend on the choice only once.
+- **Effects as requests to the host**: pure code reduces to a description of an effect paired with a continuation; the host performs the effect and resumes the code with the result. Evaluation itself thus stays pure and free to run in parallel.
