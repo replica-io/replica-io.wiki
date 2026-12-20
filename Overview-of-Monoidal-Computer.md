@@ -486,3 +486,16 @@ A _program-closed category_ is a monoidal computer $𝒞$ whose programming lang
 Any pair of programming languages in a program-closed category are isomorphic, i.e. a monoidal category with data services may be program-closed essentially in at most one way. Therefore _computability is an intrinsic property_ of the universe, not an external structure.
 
 _Note: pictures and many phrases are taken from: [[Dusko Pavlovic, Programs as Diagrams: From Categorical Computability to Computable Categories](https://arxiv.org/abs/2208.03817)](https://arxiv.org/abs/2208.03817)_
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Concurrency as geometry**: in a two-dimensional notation, with data dependencies drawn as wires and independent computations placed side by side, the order of independent steps is not expressed at all. Descriptions that differ only in that order become the same diagram, whereas linear syntax needs explicit laws to equate them.
+- **Purity as a special case**: computations are in general effectful, partial, or nondeterministic; pure ones are exactly those for which copying the result is the same as running twice, and discarding the result is the same as not running at all. This draws the line by behavior alone, without modeling any specific effect.
+- **Computation from a single instruction**: running a program on data, along with basic means to compose computations, copy and discard data, and compare programs for equality, is enough to derive the rest, including branching, numbers, recursion, loops, and data types.
+- **Simulation as a mapping of states**: if a stateful process is a function from the current state and an input to the next state and an output, then one process simulates another when a pure function maps the other's states to its own, preserving outputs and state transitions.
+- **Programs as universal state**: the state of any computational process can be represented as a program that, given an input, produces an output and the program to continue with. State and remaining behavior are then the same notion.
+- **Equations always have programs as solutions**: if a program's behavior is described by an equation that may refer to the program itself, then a program satisfying it, called a Kleene fixpoint, always exists, as long as the description is computable. The program may never terminate, though. This allows defining recursive, looping, and mutually dependent programs by the equations they satisfy.
+- **Compilation as partial evaluation**: fixing some of a program's inputs in advance yields another, specialized program. Specializing a language's interpreter to a given program amounts to compiling that program (the first Futamura projection), so an executable definition of a language is, in principle, enough to obtain an efficient implementation.
+- **Types as computations**: a type can be represented by an idempotent function that leaves the type's values unchanged and filters out everything else. Type checking is then ordinary computation, and new types can be defined without extending the language.
