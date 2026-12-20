@@ -63,3 +63,16 @@ The request pool notifies about new requests by [sending](https://github.com/Sma
 ### Tracing and Controlling Execution
 
 The library uses simple diagnostic logging mechanisms through the [`Logger`](https://github.com/SmartBFT-Go/consensus/blob/c2d803ba5515c3d3682a2bcb3cb2e051de69c1cc/pkg/api/dependencies.go#L93) interface supplied as an external dependence. The code also collects metrics using the supplied [collection of metrics](https://github.com/SmartBFT-Go/consensus/blob/c2d803ba5515c3d3682a2bcb3cb2e051de69c1cc/pkg/api/metrics.go#L13), each consisting of the [`Counter`](https://github.com/SmartBFT-Go/consensus/blob/c2d803ba5515c3d3682a2bcb3cb2e051de69c1cc/pkg/api/metrics_provider.go#L80), [`Gauge`](https://github.com/SmartBFT-Go/consensus/blob/c2d803ba5515c3d3682a2bcb3cb2e051de69c1cc/pkg/api/metrics_provider.go#L128), and [`Histogram`](https://github.com/SmartBFT-Go/consensus/blob/c2d803ba5515c3d3682a2bcb3cb2e051de69c1cc/pkg/api/metrics_provider.go#L180) metric interfaces. There is a limited ability to control execution through the externally supplied "ticker" channels.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Synchronization as a selectable event**: when locks and signals are expressed as channels, waiting on them can be combined with waiting for messages, timeouts, and cancellation in a single select, which traditional blocking primitives don't allow.
+- **Asynchrony hidden behind method calls**: each component owns its state and serves requests in its own event loop, while its public methods often just enqueue to that loop; this reduces the need for locking and keeps message passing an internal detail, but the caller can't tell from a call whether the work completes synchronously.
+- **Ordering separated from its environment**: the library only establishes a total order of requests; networking, persistence, cryptography, proposal assembly, and state synchronization are interfaces supplied by the application.
+- **Time as an input**: most time-dependent logic compares timestamps received from an externally supplied channel instead of reading the clock, so the environment controls how time advances.
+- **Non-blocking as an unstated contract**: messages are sent to other nodes from within the event loops, so sending must never block, and the transport has to be free to drop messages under backpressure; correct operation depends on this, yet nothing in the interface expresses it.
+- **Layering through a shared interface**: a component can implement the same interface as its own dependency, add some logic before delegating, and take the dependency's place, so that behavior is extended without the other components being aware of it.
+- **Cost of cyclic references**: components that call each other directly can't simply be constructed one after another; they have to be created in stages, wired up afterwards, and explicitly synchronized at startup.
+- **Reconfiguration as a restart**: instead of adapting every component to a configuration change in place, the library stops and recreates them all, carrying over only the pool of pending requests.
