@@ -73,3 +73,16 @@ Execution of ordered requests by the application is triggered in the [`receiveMe
 ### Tracing and Controlling Execution
 
 The library uses the [`org.slf4j` package](https://www.slf4j.org/) for emitting diagnostic messages at different levels. Apparently, there is no other mechanism for tracing or controlling execution. The protocol implementation directly uses system time and timers.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Queues alone don't isolate components**: connecting threads with queues simplifies little if the components also hold references to each other and call each other directly; their state is still shared and needs locks. Message passing gives isolation only when it is the sole way to interact.
+- **Overflow policy concerns the protocol**: when a bounded message queue fills up, the implementation must either drop the message or block the sender. So messages can get lost between correct nodes even over a reliable transport, or a slow consumer can stall the sender.
+- **Early messages need their own bound**: a node can receive messages for consensus instances it hasn't reached yet and has to keep them for later. This buffer belongs to the protocol logic, so bounding the communication queues alone doesn't stop a fast or faulty peer from growing it indefinitely.
+- **Own messages as inbound messages**: a node sends messages to itself through the same queue that delivers messages from its peers, so the protocol logic needs no special case for its own messages.
+- **Speculative computation**: expensive work, such as creating cryptographic proofs, can start on a thread pool before it is known to be needed, hiding its latency from the protocol.
+- **Ordering decoupled from execution**: decided requests are handed over to a separate thread that delivers them to the application, so agreement can proceed while the application executes earlier requests.
+- **Direct access to time prevents control**: if the protocol code reads the system clock and sets timers directly, its execution can't be controlled or reproduced from outside.
+- **Small mandatory application interface**: to be replicated, an application only has to provide request execution and state transfer; request validation, replying, and key loading are optional customizations with defaults.
