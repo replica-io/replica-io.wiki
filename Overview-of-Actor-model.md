@@ -18,3 +18,16 @@ The ability to create new actors in response to communication and sending actor 
 There are means of abstraction for achieving modularity in the actor model. A collection of actors, can have a list of distinguished actors, _receptionists_ that can accept messages from outside, and a list of actor addresses, _external_ actors that represent some actors from outside that the internal actors can send messages to. The receptionists and the external actors can be considered as an abstract interface for the collection of actors.
 
 Although there is no _unique_ global view of the system other than the initial configuration, one can construct a _possible_ view of the system according to some frame of reference, which is consistent with _some_ total order of events. Combining all possible orderings of events and the corresponding configuration transitions results in a tree that can be used for reasoning about the system.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Concurrency as the starting point**: computation is concurrent and asynchronous by default; sequential and synchronous behavior is not primitive but arises as a pattern of causally dependent messages.
+- **Order only from causality**: events are ordered only where one causally depends on another: a message is sent before it is received, an actor is created before it receives anything, and its next behavior is determined before it receives the next message. Everything else is unordered, even the effects of handling a single message.
+- **No unique global view**: state is local, and the system can only be observed from some frame of reference. Any global view is just one of many total orders of events consistent with causality, so reasoning about the system means considering all of them.
+- **Minimal set of effects**: in response to a message, an actor can only send messages, create actors, and determine its own behavior for the next message. This is enough to express patterns such as request-reply, continuations, and buffering.
+- **State change as behavior replacement**: instead of mutating state, an actor determines the behavior with which it will handle the next message, so its evolution over time is expressed as recursion.
+- **Topology through address passing**: an actor can send messages only to actors it created or whose addresses it received in messages. This alone allows the structure of the system to be non-hierarchical and to change dynamically.
+- **Unbounded buffers as an abstraction**: guaranteed eventual delivery, with senders never waiting for receivers, implies conceptually unbounded buffers, much like recursion implies an unbounded stack. A fixed bound in the model would change behavior, so coping with finite resources is left to the implementation.
+- **Interface as a set of addresses**: a group of actors can be abstracted as a module by specifying only which of its actors accept messages from outside and which outside actors it can send messages to.
