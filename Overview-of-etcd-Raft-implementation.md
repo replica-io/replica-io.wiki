@@ -31,3 +31,15 @@ Implementing communication between nodes is left to the application. For example
 ### Tracing and Controlling Execution
 
 The code uses simple diagnostic logging mechanisms through the [`Logger`](https://github.com/etcd-io/raft/blob/2dab5e9c4366fb4beee703ea362d1ec5a838edf9/logger.go#L25) interface supplied as an external dependence [in the node configuration](https://github.com/etcd-io/raft/blob/2dab5e9c4366fb4beee703ea362d1ec5a838edf9/raft.go#L249). There is no specific mechanism for controlling execution, perhaps, because the implementation follows the _deterministic_ state machine approach.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Protocol as a deterministic state machine**: the protocol logic is free of threading, leaves communication and storage writes to the application, and reads storage only through an abstract interface. It is therefore independent of any particular transport or storage, and its execution can be controlled and reproduced without dedicated mechanisms.
+- **Effects as data, under a contract**: the protocol outputs descriptions of what to persist, send, and apply, and the application carries them out. Correctness then also depends on the application following a contract on how to do so.
+- **Time as input**: the protocol never reads a clock; it counts abstract ticks supplied by the application, so the passage of time is just another input event and timeouts are ordinary state transitions.
+- **Local operations as messages**: a write to local storage can be requested by a message to a local worker, just like communication with a remote node, so a single mechanism covers both remote interaction and asynchronous local work.
+- **Concurrency as an outer layer**: the protocol core is strictly sequential; a separate, optional layer runs it in an event loop and exposes a concurrent interface over channels, so the protocol logic stays free of concurrency concerns.
+- **Composable quorums**: the protocol relies on quorums to determine the outcome of a vote and the log position up to which entries are committed. A joint quorum, needed during membership changes, answers both by combining the answers of two ordinary majorities.
+- **Bounded resource use as a protocol concern**: the protocol itself limits the amount of uncommitted data and of messages in flight to each peer, which prevents unbounded state growth and overflowing transport buffers.
