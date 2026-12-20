@@ -60,3 +60,17 @@ Only reified execution is observable, and thus checkable. Real executions inheri
 ## Notes
 
 1. <a id="note-1"></a>Andersen, K. J. A. and Sergey, I. (2021) [Protocol Combinators for Modeling, Testing, and Execution of Distributed Systems](https://doi.org/10.1017/S095679682000026X). Journal of Functional Programming, 31, e3.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Interaction patterns as reusable units**: a recurring message exchange pattern, such as request-reply or gathering a quorum, can be captured as a higher-order building block that provides the generic coordination (matching messages, waiting, collecting replies), leaving only protocol-specific logic to be supplied.
+- **All sides of an interaction described together**: defining what the initiator and the responders do in one place keeps the interaction visible as a whole, rather than scattered across separate send and receive operations, even though each node still holds only its own state.
+- **Order emerging from state**: a protocol is a set of interaction patterns with no explicit sequencing between them; a node can engage in any of them that its current state allows. One phase follows another only because it starts from the state in which the other ends.
+- **Waiting kept out of protocol state**: protocols written as state machines are often cluttered with states that only represent waiting for something, e.g., for a quorum of replies. If reusable interaction patterns take care of the waiting, the author only has to define what happens once it's over.
+- **Nondeterminism resolved from outside**: exploration, testing, and execution differ mainly in who resolves nondeterministic choices, and how. If a description leaves them open, the same one can be stepped through interactively, simulated at random, or model checked exhaustively up to a bound.
+- **Same code simulated and deployed**: if programs access communication and concurrency only through abstract effects, the same code can run over a real network or in a deterministic simulation, where the schedule is plain data that can be generated and replayed.
+- **Conformance as trace checking**: an executable specification can check an implementation by following its execution trace, requiring each observed action to match a step the specification allows. This covers only the executions exercised, but takes far less effort than a proof.
+- **Interaction pattern as the link between specification and code**: a block of code can be annotated to say which interaction from the specification it implements, and in which role. The messages it sends and receives while running can then be checked against what the specification prescribes for that role.
+- **Composition needed in the specification too**: checking each protocol separately says nothing about how they work together. If a specification can't express how protocols are combined, the code that combines them has nothing to be checked against.
