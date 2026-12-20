@@ -57,3 +57,16 @@ Details of interaction between those components and further sub-components are c
 Aptos node implements its own diagnostic logging mechanism in the [`aptos-logger`](https://github.com/aptos-labs/aptos-core/tree/aptos-cli-v1.0.13/crates/aptos-logger) crate. It provides a set of logging macros for emitting logs at different levels, sampled logging when logging a large amount of data is expensive; it also supports  addition of structured data along with a formatted text message, as well as typed logging schemas. The code also extensively collects metrics using the [`prometheus`](https://docs.rs/prometheus/0.13.0/prometheus/) crate, e.g. channel implementation in the [`aptos-channels`](https://github.com/aptos-labs/aptos-core/tree/aptos-cli-v1.0.13/crates/channel) crate accept metrics counters to keep track of the number of items in the queue and the number of dropped items.
 
 To dynamically inject errors at runtime in integration tests, the code includes fail points using the [`fail`](https://docs.rs/fail/0.5.1/fail/) crate. The consensus implementation doesn't use system time for time-dependent operation, such as scheduling timeouts or sleeping; instead, it uses the supplied abstraction, represented by the [`TimeService`](https://github.com/aptos-labs/aptos-core/blob/aptos-cli-v1.0.13/consensus/src/util/time_service.rs#L23) trait. This allows using simulated time in tests, implemented by the [`SimulatedTimeService`](https://github.com/aptos-labs/aptos-core/blob/aptos-cli-v1.0.13/consensus/src/util/mock_time_service.rs#L20).
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Overload policy as a channel property**: a full bounded channel doesn't have to exert backpressure; it can instead drop messages, with an explicit choice of which ones. With a separate bounded queue per sender, a flooding peer cannot stall the receiver.
+- **Delivery guarantees are end-to-end**: a communication path is only as reliable as its weakest stage; even a message that a node sends to itself can get lost if some internal queue along the way is allowed to drop messages.
+- **Safety separated from liveness**: the rules that keep consensus safe (what a node may vote for or sign) are isolated behind a narrow interface, apart from the logic that drives progress, such as round advancement and leader election.
+- **Reconfiguration by replacement**: the components that run consensus are created anew for each epoch, and a top-level manager replaces them when the epoch changes.
+- **Message passing alone doesn't bring clarity**: splitting a protocol into tasks that communicate over channels doesn't by itself make their interaction easy to follow, nor does it prevent state from being shared between them directly.
+- **Time as a dependency**: protocol code never uses the system clock directly; timeouts and delays go through an abstract time service, so tests can run the same code in simulated time.
+- **Fail points**: named places in the code where tests can inject errors at runtime, exercising failure handling that is otherwise hard to reach.
+- **Observability built into communication primitives**: channels themselves count queued and dropped messages, making congestion and message loss visible without instrumenting the components that use them.
