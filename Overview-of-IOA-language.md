@@ -42,3 +42,17 @@ I/O automaton definitions in IOA consist of _signature, state, and transition de
 The main part of automaton definition in IOA is transition definitions. Each transition definition specifies the action, _preconditions_, and _effects_. Transition preconditions are specified _predicates on the current state_ using `where` clauses expressed in predicate logic. They can include _non-deterministic parameters_ expressed with `choose` clauses, which resemble existential quantification. Transition effects that describe changes in automaton state can be expressed _both in declarative and simplified imperative style_, which supports assignment, conditional, and simple bounded loop statements. Enabled transitions are executed atomically in non-deterministic order; there is no explicit control structure for ordering execution of actions.
 
 IOA provides notation for describing parallel composition of automata and hiding of actions. It also allows stating state invariants and simulation relations.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **No ordering by default**: a component is a set of atomic state transitions, each guarded by a precondition on the component's state, and any enabled one may happen next. There is no control flow between transitions, so any required order has to be expressed through state.
+- **Composition by shared actions**: components share no state and interact by performing an action together, as a single atomic step that is an output of one and an input of others. The result of composition is again a component of the same kind.
+- **Clear control over actions**: each action is controlled by at most one component, which alone decides when it happens. Others can neither refuse nor delay it, so a component has to accept any input in any state; restrictions on what may arrive are assumptions about its environment, not a part of the component.
+- **Communication medium as a component**: message channels are modeled in the same way as processes, so delay, loss, or reordering is specified explicitly rather than built into the interaction primitive.
+- **Dynamic creation without a special construct**: a composition may be infinite, so components created at run time can be modeled as if they had all existed from the beginning, inactive until engaged.
+- **Fairness separate from behavior**: transitions define only what may happen; what must eventually get a turn is specified separately, by grouping the actions a component controls into tasks.
+- **Behavior as externally visible traces**: what characterizes a component is the sequences of external actions it can produce, regardless of its internal steps. Composition respects these traces, so properties of the whole can be derived from properties of its parts.
+- **Refinement within a single model**: a system can be described at several levels of abstraction in the same terms; a relation between the states of adjacent levels shows that the more detailed one exhibits only behavior allowed by the more abstract one.
+- **One language from proof to code**: the same language is designed to serve formal proofs, simulation, and generation of executable code, which keeps the implementation tied to the specification.
