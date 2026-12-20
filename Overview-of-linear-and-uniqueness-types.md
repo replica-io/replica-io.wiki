@@ -13,3 +13,15 @@ Linear/uniqueness typing generalizes to so-called _quantitative typing_, in whic
 ## Notes
 
 1. <a id="note-1"></a>A nice brief overview to linear and uniqueness types is given by Daniel Marshall in his talk: [A Hitchhiker's Guide to Linearity](https://youtu.be/QtlkqJGdnuM?si=cC2s9A7KB7CEvrR-).
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Resource discipline through types**: if values of a type cannot be freely copied or discarded, type checking alone can ensure exclusive access to the resources they represent and their proper release.
+- **Safe in-place updates**: a value known to have no other references can be mutated in place without breaking referential transparency, which reconciles purely functional code with efficiency.
+- **Copying and discarding as explicit assumptions**: ordinary logic lets a premise be used repeatedly or ignored; dropping the rules that permit this gives logics whose type systems restrict how values are used, so the restrictions are principled rather than ad hoc.
+- **Restricting the future vs. guaranteeing the past**: linear and uniqueness types look alike but are dual as contracts; linearity obliges the receiver to use the value exactly once, whereas uniqueness assures the receiver that nobody else holds a reference to it.
+- **One system for obligations and guarantees**: linearity (a value must be used exactly once) and uniqueness (a value has no other references) can coexist in a single type system, where a unique value can be converted into an unrestricted one, and an unrestricted value into a linear one.
+- **Selective relaxation**: marking in the type which values may be freely copied and discarded lets restricted and unrestricted values coexist, so that the discipline applies only where it is needed.
+- **Usage as a quantity**: how many times a value may be used can itself be part of its type, as an exact number, a bound, or an interval; "exactly once", "at most once", and "any number of times" then become special cases of one general scheme.
