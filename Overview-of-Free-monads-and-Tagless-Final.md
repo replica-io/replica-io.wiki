@@ -38,3 +38,17 @@ There is, however, a significant difficulty when handling object language progra
 Although Rust lacks direct support for higher-kinded types (HKT), which is usually relied on, much of the tagless final approach can be implemented in stable Rust, as well, taking advantage of Generic Associated Types (GATs). However, Rust's strictness, monomorphization, and limited type inference make the task more challenging, so some extra type-level and macro-level trickery may be required. Some notable examples related to the tagless-final approach include:
  - [`kurtschelfthout/finally-tagless`](https://github.com/kurtschelfthout/finally-tagless) following [Kiselyov's lecture notes](https://okmij.org/ftp/tagless-final/#course-oxford) closely, translating the examples to Rust;
  - [Hypershell](https://github.com/contextgeneric/hypershell) — not exactly tagless final, but closely related to it — representing embedded programs entirely at the type level rather than at the term level.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Effects separated from their meaning**: a program can be written against a set of abstract operations, leaving their effects to an interpreter; the same program can then be executed, simulated, tested, or analyzed by changing only the interpreter.
+- **Program as data**: an effectful computation can be represented as a syntax tree of primitive operations, which can be inspected and transformed before anything runs.
+- **Operation paired with its continuation**: a freer monad represents a computation as a requested operation together with an explicit continuation awaiting its result; running the continuation is then left to the interpreter.
+- **Free monads provide sequencing generically**: given only the primitive operations of an embedded language, a free monad supplies the means to chain them into programs, where each step can depend on the results of the previous ones. The programs are represented as syntax trees, so only an interpreter remains to be written.
+- **Language as an interface**: in the tagless final style, an embedded language is defined as a trait with a method per construct; programs are then ordinary host-language code generic over the trait, and each implementation is an interpreter, with no intermediate representation in between.
+- **Extensibility in both directions**: when an embedded language is defined as an interface and its interpreters as implementations, both new constructs and new interpreters can be added without changing existing programs or interpreters.
+- **Transformation as interpretation**: even without a syntax tree to manipulate, programs can be optimized or converted to data, as each such transformation is just another interpretation carrying the context it needs.
+- **Type checking delegated to the host language**: mapping an embedded language's types directly to host types makes ill-typed programs unrepresentable without a custom type checker; this can enforce even disciplines the host language itself lacks, such as linear typing.
+- **Computations as ordinary Rust values**: turning a computation into a value doesn't require monads; Rust's enums, closures, and futures can do so more directly.
