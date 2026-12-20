@@ -21,3 +21,16 @@ In order to perform verification by means of model checking, a linear process sp
 An overview of the mCRL2 tool set is presented in the picture below:
 ![Image](images/Overview-of-mCRL2/1.png)
 _(Image source: https://www.mcrl2.org/web/home/introduction.html)_
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Algebra of behavior**: concurrent behavior can be built from atomic actions with a few operators, such as sequence, choice, and parallel composition, whose algebraic laws allow reasoning about the resulting processes.
+- **Interaction as joint action**: processes interact by performing actions together, as a single atomic event, rather than through a separate mechanism such as shared variables or message queues.
+- **Interaction defined at composition**: which actions synchronize, and which may occur at all, is specified where processes are composed, so the processes themselves need not know how they are connected.
+- **State without mutable variables**: a process carries its state as parameters and updates it by recursing with new arguments; computation on data is left to pure functions, separate from behavior.
+- **Input as choice over data**: the same choice operator, generalized to range over a possibly infinite set of values restricted by a condition, expresses readiness to accept any suitable input.
+- **Abstraction by hiding**: making internal actions invisible leaves only the externally observable behavior, by which a detailed model can be checked for equivalence with a simpler, more abstract one.
+- **Concurrency reducible to guarded transitions**: any composition of concurrent processes that meets certain regularity restrictions can be automatically flattened into a single process without parallelism, a set of rules of the form "condition, action, next state". Simulation, state-space generation, and verification can then all work on this one simple form.
+- **Properties over actions**: correctness requirements are temporal logic formulas about which actions, with what data, may or must occur, so they refer to observable behavior rather than internal state.
