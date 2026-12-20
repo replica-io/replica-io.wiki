@@ -81,3 +81,19 @@ Since the code is polymorphic in the main monad, it can be interpreted in simula
 - tracing of interesting execution events, e.g. for debugging, analysis, and constructing complex property tests,
 - [discrete-event simulation](https://en.wikipedia.org/wiki/Discrete-event_simulation) for faster-than-real-time simulation of time delays,
 - running precisely the same code in IO for production or in the IO simulator for testing.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Transactions as component interfaces**: concurrent components expose queries of their current state as composable memory transactions (STM); another component can combine several of them with an update of its own state into a single atomic step, without knowing how they are implemented. Lock-based synchronization doesn't compose this way.
+- **Waiting on state rather than signals**: a transaction can block until an arbitrary condition on shared state holds; it is retried automatically when the state it has read changes. Alternatives compose too, so waiting for any of several conditions needs no explicit notification between components.
+- **Effects as the outcome of a transaction**: a transaction has no side effects of its own, which makes it safe to retry; instead, it can return an action to perform once it has committed.
+- **Composability at odds with fairness**: optimistic transactions give no fairness among threads waiting on the same state, so where fairness matters, a fair lock is used at the cost of composability.
+- **Protocols as types**: a two-party protocol is a state machine encoded in types, where each state determines the valid messages and which of the parties may send next. Implementations are thus checked against the protocol at compile time, and the protocol is deadlock-free by construction.
+- **Sending as choice, receiving as handlers**: one side of a protocol can be written as a sum type of possible messages where it sends and a product of message handlers where it receives. This expresses the protocol's structure without complex type-level machinery.
+- **Pipelining separate from the protocol**: one side can send further requests before receiving the replies, often with no change to the protocol's state machine or to the other side. The protocol remains simple and sequential, while its implementation hides latency.
+- **Small stateful conversations**: communication between nodes is split into largely independent two-party protocols over reliable, ordered streams. Every message is interpreted in the context of its own conversation, which keeps each protocol simple and exposes violations early, before many resources are spent.
+- **Receiver-driven flow**: data is sent only when the receiver asks for it, so each node controls the rate, concurrency, and amount of outstanding data for every peer. Protection against resource exhaustion becomes a property of the communication style.
+- **Simulation by abstracting effects**: the code is generic over the environment providing concurrency and time, so exactly the same code runs in production or in a deterministic simulator, where concurrent executions are reproducible and delays pass faster than real time.
+- **Observability through domain events**: components emit typed, domain-specific events instead of text, and generic processors for logging or metrics are adapted to accept them. The core code stays independent of how its events are represented and consumed.
