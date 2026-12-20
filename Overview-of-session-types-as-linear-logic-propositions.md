@@ -47,3 +47,16 @@ Ferrite employs a number of interesting tricks to emulate type system features t
 1. <a id="note-1"></a>This view of computation as proof normalization underlies functional programming. Alternatively, computation can be understood as proof search, which underlies logic programming; there, programs and proofs are not isomorphic, a proof being rather a trace of execution. Program synthesis can be seen as combining the two views.
 2. <a id="note-2"></a>P. Wadler, [Propositions as Sessions](https://homepages.inf.ed.ac.uk/wadler/papers/propositions-as-sessions/propositions-as-sessions.pdf), ICFP 2012.
 3. <a id="note-3"></a>L. Caires, F. Pfenning, [Session Types as Intuitionistic Linear Propositions](https://www.cs.cmu.edu/~fp/papers/concur10.pdf), CONCUR 2010; extended in L. Caires, F. Pfenning, B. Toninho, [Linear Logic Propositions as Session Types](https://www.cs.cmu.edu/~fp/papers/mscs13.pdf), MSCS.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Protocols as types**: a channel's type can describe the interaction that remains on it, changing with every message. Following the protocol then becomes a compile-time check rather than a convention or a run-time one.
+- **Logic as the source of language design**: instead of adding a type system to an existing model, the primitives of a language and their typing rules can be derived from a logic, so that its guarantees follow from known properties of that logic. Applying the Curry-Howard correspondence to linear logic this way yields a language of communicating processes, where propositions are protocols, proofs are processes, and proof simplification is communication; protocol compliance and deadlock freedom then need no separate mechanisms.
+- **Linearly typed channels**: forbidding duplication of a channel endpoint gives exclusive ownership, hence no races; forbidding its silent discarding rules out abandoned protocols. Rust's ownership alone ensures only the former, but the latter can also be checked at compile time by tracking open channels in types and letting only fully completed sessions run.
+- **Deadlock freedom by composition**: if composing two processes always connects them by exactly one channel, cyclic waiting cannot arise, so independently checked components can be combined without any global analysis. The price is that cyclic communication topologies, occurring in realistic protocols, cannot be expressed.
+- **Components as session providers and users**: a process can be typed as providing one session while using others, which maps directly onto component interfaces.
+- **Locality of shared services**: receiving a reference to a shared service should only allow sending requests to it, not serving them. The service's inbox then stays where it was created, which matters in distributed settings.
+- **Sharing as temporary exclusivity**: many clients can share a stateful service if each acquires it, interacts with it exclusively, and releases it in the same protocol state. This recovers much expressiveness, but gives up determinism and guaranteed deadlock freedom.
+- **Typing rules as functions**: a custom typing discipline can be embedded in Rust by encoding each rule as a function from its premises to its conclusion. A program built from such functions is itself a proof of compliance, checked by the ordinary compiler.
