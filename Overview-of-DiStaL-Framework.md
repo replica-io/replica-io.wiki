@@ -75,3 +75,14 @@ The [`DefaultFactory`](https://github.com/distal/distal-base/blob/ee6da8a8b3ac81
 ### Tracing and Controlling Execution
 
 Distal doesn't seem to specifically provide any functionality for tracing or controlling protocol execution.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Protocol logic as declarative rules**: a protocol can be written as a set of rules, each pairing a condition on received messages with an action, so that the code reads much like the event-driven pseudo-code in the literature.
+- **Quorums as events**: a rule can be triggered by a collection of messages, e.g., a given number from distinct senders that agree on some value. Reaching a quorum thus becomes a single declared condition rather than vote counting spread over message handlers.
+- **Matching against buffered messages**: received messages are kept in a buffer that rules are matched against, rather than being consumed on arrival. A message that arrives too early thus stays available and can take effect later, when the rules are re-evaluated and its conditions are met.
+- **Message relevance is a protocol concern**: if received messages are retained for matching, the protocol logic has to determine when they become irrelevant and discard them; otherwise, the buffer grows without bound and slows down matching.
+- **State changes enable rules too**: when rule conditions depend on local state as well as on messages, a state change alone can make a rule applicable to messages received earlier. Rules then need to be re-evaluated not only on message arrival; here, the protocol logic has to request that explicitly.
+- **Embedded notation from mostly ordinary code**: a notation close to pseudo-code can be embedded in a general-purpose language using mostly its regular features, with a macro only for the core rule construct.
