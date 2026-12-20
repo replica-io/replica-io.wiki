@@ -183,3 +183,18 @@ _(Image source: https://continuously.dev/presentations/Concurrent-All-The-Way-Do
 ## Notes
 
 1. <a id="note-1"></a>For introduction to Libretto, see the [tutorial](https://continuously.dev/libretto/docs/latest/tutorial/basics.html).
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Concurrent by default**: everything runs concurrently unless causally dependent, so no construct is needed to introduce concurrency; it is sequential order that must be asked for, by adding an explicit causal dependency.
+- **No action at a distance**: a component interacts only with what it is directly connected to, and its type shows all of its interactions; callbacks, captured references, and side effects would break this.
+- **Linearity of interaction**: each end of a connection must be used exactly once, so no interaction can be accidentally dropped or duplicated, and no pending obligation forgotten.
+- **Interfaces as protocols**: the type of a connection describes the whole interaction through it, built from just a few constructs: independent parts proceeding concurrently, a choice made by a specified side, and recursion. This is enough to define streams with flow control rather than build them in.
+- **Demands as values**: every interface type has a dual with all directions of flow reversed, so a demand for a value is itself a value that can be passed around and fulfilled later. This replaces callbacks, and even a function value is just a demand for its input paired with its output.
+- **Composition independent of data flow**: components compose like functions, from input to output, yet data and control can flow both ways through each connection, so two-way protocols compose as simply as functions do.
+- **Causality without data**: dataless signals express that one event must wait for another, separately from any data exchange; their types distinguish obligations that must be awaited from notifications that may be ignored.
+- **Explicit racing**: nondeterminism is introduced by a dedicated primitive that observes which of two concurrent signals arrived first and turns the outcome into an ordinary choice to handle.
+- **Programs as descriptions**: code first assembles a description of the program, which is then executed separately; this allows checking linearity before execution, even though the host language has no linear types.
+- **Diagram-like core, familiar syntax**: at the core, programs are compositions of components without named variables, which map closely to diagrams; since this style quickly becomes obscure, ordinary-looking lambda expressions are translated into it.
