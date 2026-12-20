@@ -58,3 +58,17 @@ Sui has a powerful [simulator](https://github.com/MystenLabs/sui/blob/releases/s
  - procedural macros to conveniently run test code inside a testing environment.
 
 The [`sui_macros`](https://github.com/MystenLabs/sui/blob/releases/sui-v1.9.0-release/crates/sui-macros/src/lib.rs) crate provide the [`fail_point`](https://github.com/MystenLabs/sui/blob/releases/sui-v1.9.0-release/crates/sui-macros/src/lib.rs#L120) and [`fail_point_async`](https://github.com/MystenLabs/sui/blob/releases/sui-v1.9.0-release/crates/sui-macros/src/lib.rs#L128) macros to inject fail points in code, which is used by tests and benchmarks for registering callbacks to execute at the fail points.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Controlling nondeterminism beneath the code**: an API-compatible replacement for the async runtime, combined with intercepted system calls, makes ordinary concurrent code deterministic. A whole network running unmodified production code can thus be simulated in one process, with rare interleavings and failures both reachable through randomization and exactly replayable.
+- **Ordering as interpretation of causal structure**: nodes reliably disseminate data as a DAG that records its causal history; each node then derives the agreed total order by interpreting the DAG locally, so consensus needs no messages of its own.
+- **Sequential protocol core**: the consensus logic is plain synchronous code that processes one input at a time; concurrency is confined to the surrounding components that feed it and consume its results.
+- **Recreating instead of reconfiguring**: components specific to a configuration treat it as fixed, and are shut down and created anew when it changes, which keeps reconfiguration out of their logic.
+- **Effort bound to interest in its result**: reliable sending returns a handle, and retries continue until the peer acknowledges or the handle is dropped; background work thus ends as soon as nobody needs its outcome, with no separate cancellation protocol.
+- **Observing state rather than queuing updates**: when only the current value matters, sharing it as an observable cell lets any number of observers follow it without blocking the writer or accumulating messages.
+- **Concurrency within a task**: a component can hold a limited set of pending operations and advance them while receiving further messages, handling many interactions concurrently without spawning a task for each.
+- **End-to-end backpressure**: bounding every channel between components, as well as the flow of remote requests, caps memory use and lets a slow consumer slow down its producers, both within a node and across the network.
+- **Communication concerns as composable layers**: authentication, rate limiting, timeouts, and tracing are independent middleware with a uniform interface, stacked around request handlers that remain unaware of them.
