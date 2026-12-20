@@ -16,3 +16,15 @@ Goblins' support for intentional collaboration between objects residing in diffe
 
 1. <a id="note-1"></a>Check [the exploration summary of the E language and capability transport](https://github.com/replica-io/replica-io/issues/67#issuecomment-2634088252).
 2. <a id="note-2"></a>More about safe serialization/upgrade mechanisms in the object capability model can be found in E's [Safe Serialization Under Mutual Suspicion](http://erights.org/data/serial/jhu-paper/).
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Transactional message handling**: handling a message, including all synchronous calls made along the way, takes effect entirely or not at all. On an unhandled error, state changes are rolled back and outgoing messages, held until then, are discarded; so there is neither partially updated state to repair nor any effect on other objects.
+- **Rollback as not committing**: state changes accumulate separately from the committed state, so undoing them simply means never committing. Functional programming techniques keep the cost relatively low, and the same separation allows persisting only the objects that have changed.
+- **Debugging in past states**: transactional state, combined with message tracing, allows going back to the state in which an error occurred and debugging the program there, even in a distributed setting.
+- **State change as change of behavior**: an object is a closure that handles messages, and it changes by appointing a new closure as its next behavior, rather than by mutating variables. The right to do so is an explicit capability, given to the object at its creation.
+- **Encapsulation from lexical scoping**: an object can use only what is in its scope, and its internals are inaccessible from outside; plain closures thus suffice for both encapsulation and access control, without dedicated language constructs.
+- **Atomicity boundary visible in the notation**: synchronous calls work only between objects sharing an event loop, whereas asynchronous sends look nearly the same for local and remote objects. The kind of call thus shows where atomicity ends, while the location of the other object mostly doesn't matter.
+- **Serialization by self-description**: each object describes itself in terms of the references it already holds, and only an authorized serializer can request that description. State can thus be persisted and upgraded without breaking encapsulation.
