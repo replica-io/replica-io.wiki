@@ -45,3 +45,15 @@ Block authoring, block import queue, and finality voting services are supposed t
 ### Tracing and Controlling Execution
 
 Substrate uses the [`log`](https://docs.rs/log/latest/log/) crate for logging diagnostic messages. The code extensively collects various metrics using the [`prometheus`](https://docs.rs/prometheus/latest/prometheus/) crate. In addition to that, Substrate client can optionally collect telemetry messages using Tokio’s [tracing](https://github.com/tokio-rs/tracing/) library. There is apparently no no specific mechanism for controlling execution.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Consensus as separable concerns**: block production, finalization, and fork choice are distinct abstractions with interchangeable implementations, so a consensus protocol is assembled by choosing one for each.
+- **Validation layered by wrapping**: each consensus mechanism adds its own checks by wrapping the block import interface in another implementation of the same interface, so validation is composed of independent layers, with the core client as the innermost one.
+- **Two basic interaction patterns**: protocols communicate through either one-shot request-response exchanges or one-way message streams opened with a handshake, all multiplexed over a single authenticated connection between two nodes.
+- **Reserving capacity before sending**: sending is split into waiting for a free slot in the outgoing buffer and then using that slot to enqueue a message; this makes backpressure explicit to the sender, while enqueueing itself never has to wait.
+- **Misbehavior reported across layers**: any protocol can report good or bad behavior of a peer to the network layer, which keeps a common score per peer and disconnects those falling below a threshold; misbehavior is thus detected where the protocol knowledge is, but acted upon in one place.
+- **Hierarchical task ownership**: background tasks belong to managers that form a tree, so terminating a parent also shuts down everything below it; tasks the node can't operate without are marked as essential, and the whole node goes down if one of them ends.
+- **Making unbounded queues observable**: channels between tasks can be left unbounded, yet report their length as a metric and log a warning when it exceeds a threshold, so that unchecked growth gets noticed without imposing backpressure.
