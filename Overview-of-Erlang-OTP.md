@@ -23,3 +23,16 @@ The Erlang runtime system has a _built-in support for distributed programming_. 
 Connections to remote nodes are automatically established by the runtime system on demand, i.e. when the name of another node is used the first time. Connections are by default _transitive_, though this feature can be turned off. Nodes can also be started as _hidden_; connections between hidden nodes and other nodes are not transitive.
 
 Signals between remote nodes are exchanged over the network via so-called _distribution channels_. There is a _built-in flow control_ mechanisms in distribution channels, which is enabled by default, due to which processes sending over a distribution channel are suspended (blocked) whenever the size of the channel's output buffer reaches the _distribution buffer busy limit_. It is possible to enable _fully asynchronous distributed signaling_ on a per process, in which case it is the responsibility of the process to implement a flow control mechanism.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Asynchronous messages as the only interaction**: concurrency is expressed as lightweight processes that share no state and interact, with each other and with the outside world, solely by asynchronous messages; synchronous communication is just a pattern built on top, such as request-reply.
+- **Minimal ordering guarantee**: only messages from the same sender to the same receiver are kept in order; no other order is promised, even within a single machine.
+- **Selective receive**: a process states, by pattern matching, which messages it is ready to handle at the moment, while the rest stay queued; this decouples the order of handling from the order of arrival.
+- **Failure as a message**: a process can subscribe to the termination of another and get notified by an ordinary message, so reacting to failures needs no separate mechanism.
+- **Recovery outside the failed component**: instead of trying to repair its own state after a serious error, a process crashes and gets restarted from a clean state by a supervisor; supervisors form a hierarchy, which separates recovery policy from the normal logic.
+- **Location transparency**: sending a message and detecting a failure work the same way whether the other process is local or remote, with a lost connection observed just like a crash; the same primitives thus serve both concurrent and distributed programs.
+- **Flow control as the limit of asynchrony**: by default, a process sending to a remote machine is suspended when the outgoing buffer fills up, so sending is not purely asynchronous; a process can opt out of ever being blocked, but then has to take care of flow control itself.
+- **Generic behavior, specific callbacks**: recurring process structures, such as a server, a state machine, or a supervisor, are implemented once as reusable components; the application supplies only its specific logic as callbacks.
