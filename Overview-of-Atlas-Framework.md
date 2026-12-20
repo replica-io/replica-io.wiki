@@ -38,3 +38,13 @@ Instances of the outgoing and incoming stubs are normally obtained from the [`Ne
 ### Tracing and Controlling Execution
 
 Atlas uses the [`tracing`](https://docs.rs/tracing/latest/tracing/) crate to emit diagnostic log messages; it also collects some metrics with the [`atlas-metrics`](https://github.com/nuno1212s/Atlas-Metrics/tree/cdf5178b14fa01b2f04f5eafb3caa92af6a931d9) package. It does not seem to support functionality to otherwise trace or control execution of the protocol.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Passive protocol logic**: the protocol doesn't run on its own; a separate orchestrator asks it what it needs next and feeds it messages accordingly. This keeps threading, receiving messages, and coordination with other protocols out of the protocol logic.
+- **Message readiness decided by the protocol**: the orchestrator delivers messages in any order; the protocol itself sets aside those that arrive too early and hands them back, when asked for its next step. The orchestrator thus needs no knowledge of protocol-specific ordering.
+- **Messages for an inactive protocol**: some protocols, such as state transfer, run on a node only when needed, but messages for them can arrive at any time. Such a protocol therefore defines, as part of its interface, how to handle messages that arrive while it isn't running, separately from its normal message handling.
+- **Quorum as part of the timeout**: a timeout can require a given number of acknowledgements to be disarmed, so waiting for a quorum within a time limit is expressed as a single condition.
+- **Native threads over async**: components run on OS threads and interact only through channels, with no shared mutable state. Async is discouraged because, according to the framework's author, runtimes such as Tokio showed noticeable overhead.
