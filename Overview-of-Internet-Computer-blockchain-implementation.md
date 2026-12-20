@@ -101,3 +101,16 @@ The [`ConsensusClient`](https://github.com/dfinity/ic/blob/release-2023-07-12_23
 ### Tracing and Controlling Execution
 
 The ICP replica implementation uses structured logging based on the [`slog`](https://docs.rs/slog/2.7.0/slog) crate. It extensively collects numerous metrics using the [`prometheus`](https://docs.rs/prometheus/0.12.0/prometheus) crate. The node can be configured for testing purposes to exhibit certain malicious behavior by setting some [flags](https://github.com/dfinity/ic/blob/release-2023-07-12_23-01/rs/types/types/src/malicious_flags.rs#L17) in [`MaliciousBehaviour`](https://github.com/dfinity/ic/blob/release-2023-07-12_23-01/rs/types/types/src/malicious_behaviour.rs#L20) section of the node [`Config`](https://github.com/dfinity/ic/blob/release-2023-07-12_23-01/rs/config/src/config.rs#L30). The core components use the supplied instance of the [`TimeSource`](https://github.com/dfinity/ic/blob/release-2023-07-12_23-01/rs/interfaces/src/time_source.rs#L7) implemented by [`SysTimeSource`](https://github.com/dfinity/ic/blob/release-2023-07-12_23-01/rs/interfaces/src/time_source.rs#L25), as an abstraction of the local clock.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **State-driven rather than message-driven logic**: the protocol revolves around a pool of messages, both produced locally and received from peers; its logic decides what to do next from what the pool currently holds, rather than by handling each inbound message individually.
+- **Communication as state synchronization**: protocol logic never sends messages to other nodes, it only changes its local pool; a generic dissemination layer propagates the pool's content between nodes.
+- **Protocol as a set of independent rules**: block making, notarization, finalization, and even garbage collection are separate components with the same interface, each deriving changes from the same shared state. They simply take turns, so the core logic runs sequentially.
+- **Deciding separated from mutating**: protocol logic gets a read-only view of the state and returns the changes to make as data; applying them is a separate step.
+- **Explicit trust boundary in the state**: data received from peers is kept in a separate, unvalidated section of the pool, which makes validation an ordinary protocol step that moves data into the validated section.
+- **Dissemination mechanism separated from policy**: the protocol supplies the generic dissemination layer with functions of its current state that prioritize and filter messages, so the layer can fetch what matters most first without knowing the protocol.
+- **Eventual delivery without reliable transport**: the transport may drop messages, e.g. when a slow peer's bounded queue is full. Nodes advertise what they hold and peers request what they are missing, so anything lost can be obtained later, as long as some peer still holds it.
+- **Time as a controlled input**: the core logic reads time from an abstract clock that is advanced explicitly, at a single place in the processing loop, rather than from the system clock directly.
