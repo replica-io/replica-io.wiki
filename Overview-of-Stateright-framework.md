@@ -60,3 +60,17 @@ Further limits:
 ## Notes
 
 1. <a id="note-1"></a>Stateright [repository](https://github.com/stateright/stateright), [book](https://www.stateright.rs/) ("Building Distributed Systems With Stateright"), [API docs](https://docs.rs/stateright/), and [DSRG talk slides](https://www.stateright.rs/2021-03-30) (2021).
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Model-checking the implementation itself**: exhaustive exploration, within bounds, can be applied directly to the code that gets deployed, so there is no separate specification for it to drift from; the price is that the code must be shaped for checking.
+- **Effects as data**: protocol logic can be a pure step function from a state and an event to a new state and a list of requested effects (sending a message, setting a timer, persisting state). Since it performs no effects itself, the same code can be driven by either a model checker or a real runtime.
+- **Environment as explicit choices**: if protocol code has no hidden I/O, clocks, or threads, all nondeterminism (message delivery, timers, crashes, randomness) comes down to discrete choices made outside of it, which a checker can systematically enumerate.
+- **Timeouts without time**: a model can leave out clocks and durations by letting any active timer fire at any point, so what is verified doesn't depend on timing assumptions.
+- **Loss as unbounded delay**: to the nodes, a lost message is indistinguishable from one that is delayed forever, so message loss often needs no explicit modeling, which shrinks the state space without losing behavior the nodes could observe.
+- **Communication guarantees as a layer**: a protocol can be written against a reliable, ordered channel, with an adapter implementing that channel over a lossy, reordering network; the protocol stays simple, yet the composition can still be checked under the weaker network assumptions.
+- **Sequential reference as specification**: the correctness of a replicated object can be stated as a simple sequential implementation plus a consistency model such as linearizability. A check then only has to record the operations clients issue and the responses they get, and find an order allowed by the consistency model in which the sequential implementation would give the same responses. This works the same for any concrete protocol, without invariants specific to it.
+- **Guarding against vacuous success**: a system that does nothing satisfies every invariant, so safety properties should be paired with reachability properties asserting that desired states can actually occur.
+- **Executions as replayable artifacts**: a checker can report both counterexamples and examples of desired behavior as concrete paths to step through interactively or pin as regression tests, bringing model checking close to ordinary testing and debugging.
