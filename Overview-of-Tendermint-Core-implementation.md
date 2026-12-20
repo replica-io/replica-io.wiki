@@ -31,3 +31,17 @@ Consensus `State` also sends internal messages to itself using its [`sendInterna
 ### Tracing and Controlling Execution
 
 The code generously uses usual diagnostic logging mechanisms with context fields; it also collects metrics. The consensus `State` service notifies external observers about significant events through the instance of [`EventBus`](https://github.com/tendermint/tendermint/blob/v0.34.24/types/event_bus.go#L33) supplied to its constructor. `EventBus` is a service wrapper around pub-sub [`Server`](https://github.com/tendermint/tendermint/blob/v0.34.24/libs/pubsub/pubsub.go#L90), which can be either blocking or lossy, i.e. unbuffered or buffered, respectively. The consensus protocol implementation includes rudimentary ad-hoc mechanisms of controlling execution available in testing code, such as limiting the number of steps the main routine of consensus `State` executes, replacing some of its functions, or exiting after a certain number of calls to [`fail.Fail`](https://github.com/tendermint/tendermint/blob/v0.34.24/libs/fail/fail.go#L28) function.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Sequential protocol core**: a single routine processes everything that drives the consensus protocol, i.e., messages and timeouts, one at a time; this keeps the protocol logic free of internal concurrency, while networking and gossip run concurrently around it.
+- **Protocol logic unaware of peers**: the consensus state machine never addresses peers, it only emits events about what should be disseminated; how that reaches other nodes is up to a separate component.
+- **Self-messages**: a node handles its own proposals and votes through the same path as those of its peers, so the protocol logic needs no special case for them; they only differ in being durably logged first, so that crash recovery can replay them.
+- **Signer as a safety guard**: the component that signs messages itself refuses to sign conflicting proposals or votes, even across restarts, so this critical safety property doesn't depend on the correctness of the rest of the protocol implementation.
+- **Gossip driven by per-peer state**: the node tracks what each peer is known to have, separately from its own consensus state, and dedicated routines per peer use that to send only what the peer is missing, instead of blindly broadcasting.
+- **Independent protocols over one connection**: all communication between two nodes shares a single connection, divided into logical channels with their own priorities and fair throttling; each channel is handled by a single component, so different protocols can share the network layer without knowing about each other.
+- **Spawning tasks to avoid blocking is deceptive**: handing a message over to a new task when its destination is slow or its queue is full keeps the sender responsive, but silently gives up message ordering and lets waiting tasks pile up.
+- **Blocking or lossy observation**: external observers subscribe to significant protocol events, explicitly choosing between a subscription that can slow down the protocol and one that is cancelled, missing further events, if they fall behind.
+- **Injected crash points**: the code is marked with points at which the process can be made to exit, so that tests can exercise crash recovery at precise stages of execution.
