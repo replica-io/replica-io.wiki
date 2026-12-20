@@ -74,3 +74,17 @@ Algorand node implements a structured diagnostic logging mechanism, with integra
 
 There is a trivial mechanism for running the agreement service for a specified number of rounds, with supplied
 `KeyManager`, `BlockFactory`, and `BlockValidator`, using a simulated clock and stub network layer. It is implemented in [`agreement/agreementtest`](https://github.com/algorand/go-algorand/tree/v3.16.3-stable/agreement/agreementtest). 
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Sequential core, nondeterminism outside**: the consensus logic is a single-threaded state machine that only consumes events and returns actions to perform. A surrounding layer deals with the network, timers, and background tasks, feeds events to the core one at a time, and executes the actions.
+- **Local asynchronous work as external input**: expensive operations, such as signature verification, run outside the state machine, and their results come back as ordinary events. The node's own proposals and votes are produced the same way, so the core handles them like messages from peers.
+- **Hierarchy of state machines with effects only at the root**: the protocol is split into a tree of small state machines with a uniform event-handling interface, and events are routed down the tree. Only the root requests external actions; the others respond with further events.
+- **Contracts checked at component boundaries**: each state machine is wrapped in a checker that validates its pre- and postconditions on every event. This makes the contract explicit and executable, yet keeps it separate from the protocol logic.
+- **Recording at the core's boundary**: since the core is driven only by events and produces only actions, logging both gives a complete trace for post-mortem analysis.
+- **Ordered delivery as a protocol assumption**: relying on messages to arrive in order, though some may be lost, lets the protocol simply discard any that arrive out of order. Stream-based transports already provide such ordering.
+- **Backpressure by delaying reads**: the next message from a peer is read from the connection only once the previous one has been taken for processing. This keeps peers from crowding each other out, and lets the transport's own flow control slow down a peer that sends too much.
+- **Protocol verdicts for the network layer**: handling a message ends in a decision on what the network layer should do next: relay the message, reply to the sender, or disconnect from it. Misbehavior that only the protocol can detect thus gets acted on where connections are managed.
+- **Time limit on outbound messages**: a message that has waited too long to be sent is considered stale. Rather than delivering it late, the node discards it or disconnects the peer that is too slow to receive it.
