@@ -89,3 +89,16 @@ Where things run thus becomes a choice separate from what is computed.
 **Coordination is a separate concern.** Moving code and data around is largely taken care of, but partial failure, ordering, and agreement remain: the [Volturno](https://www.unison-lang.org/blog/volturno-design/) stream processor, for instance, still needs leases, heartbeats, and view changes. Agreeing on immutable code is easy; agreeing on changing state is not. What helps is that basic building blocks are provided (promises, mutable references, and transactional storage), and that such protocols can be written as ordinary libraries, without serialization and deployment code in the way.
 
 **It is a closed world.** Both ends have to run Unison, though calling foreign code is possible. The benefits hold only inside: at the boundary, the usual concerns of encoding, versioning, and uncontrolled effects come back, and existing libraries have to be rewritten or wrapped.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Identity by content, not by name**: a definition can be identified by a hash of its normalized content, including the hashes of its dependencies. The hash then pins down exactly what the code means, while names become separate, changeable metadata.
+- **Immutability removes the need for coordination**: what a content hash refers to never changes, and a store of such content only grows, so copies can be cached, shared, and merged without agreement. Mutability is confined to the mapping from names to hashes, the only part that may need coordinating.
+- **Computation as a self-contained value**: if a content hash fixes what a computation is, and its effect types state what it needs from its context, it can be moved, stored, and reinterpreted like any other value.
+- **One program, many interpretations**: code written against declared effects, whose meaning is supplied separately by handlers, can run unchanged in a deterministic test, on local threads, or across a cluster. Policies such as retries can wrap the program instead of being mixed into its logic.
+- **Distribution as a library**: when code can be sent by hash, with missing definitions fetched on demand, running a computation elsewhere and awaiting its result is just another effect rather than a language feature. Deployment and remote calls become the same operation.
+- **Locations typed by what they offer**: the type of a location can list the effects available there, so that sending it a computation that needs anything more is a compile-time error. This makes explicit where code may run and with what authority.
+- **Where to compute, separate from what to compute**: the same result can be obtained by bringing the data to a function or sending the function to the data. With this choice explicit but kept out of the logic, distributed data structures can look nearly the same in code as their in-memory versions.
+- **Memoization by hash of code and inputs**: the result of a computation can be reused wherever the same hash occurs, so a small change can recompute only what it affects. This is sound only if the computation is deterministic.
