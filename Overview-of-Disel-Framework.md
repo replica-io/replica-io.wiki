@@ -29,3 +29,16 @@ The communication layer in Disel provides a simple fire-and-forget message deliv
 ### Tracing and Controlling Execution
 
 Disel doesn't seem to specifically provide any functionality for tracing or controlling protocol execution.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Protocols as interfaces**: distributed components depend on each other's abstract protocols rather than implementations, so protocol properties are proven in the abstract model, separately from any code, and hold for every conforming implementation.
+- **Communication and state change as one step**: a protocol is a set of send and receive transitions, each coupling a message with a change of the node's local state, so the same small set of elements describes both interaction and state evolution.
+- **Asymmetry of sending and receiving**: sending is the node's own choice, so its precondition can be any logical predicate; receiving is a reaction to whatever valid message arrives, so its precondition must be decidable.
+- **Protocol transitions as program primitives**: an implementation is an ordinary effectful program, except that it can send and receive only through operations derived from the protocol's transitions. This ties the code to the specification without forcing it into the form of a state machine.
+- **Conformance by typing**: the type of a program fragment states its pre- and postconditions in terms of the protocol state, and fragments compose only if these agree. A well-typed program thus conforms to the protocol by construction, with verification following the structure of the code.
+- **Separate state, explicit dependencies**: each protocol owns a disjoint part of the node's state. Where one protocol depends on another, this is expressed only in the specification, as an extra precondition on its sends that refers to the other's state.
+- **Strengthening instead of re-proving**: a generic protocol is reused together with its proven invariants, and further invariants can be added later for a particular use, without changing the protocol or redoing the existing proofs.
+- **Network state as a growing history**: in the model, delivered messages are marked as consumed but never removed, so reasoning about past events reduces to inspecting the current state.
