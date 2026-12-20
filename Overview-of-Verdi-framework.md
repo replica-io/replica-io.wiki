@@ -36,3 +36,15 @@ Verified system transformers allow translating a system verified under one netwo
 ### Tracing and Controlling Execution
 
 Verdi doesn't seem to specifically provide any functionality for tracing or controlling protocol execution.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Fault tolerance as a verified transformation**: a protocol can be designed and proven correct under idealized, fault-free assumptions, then mechanically transformed into one that keeps its guarantees under a more realistic fault model. Each transformation is proven once for any protocol, so fault handling becomes a reusable layer, separate from the protocol logic in both code and proofs.
+- **Replication as a wrapper**: crash tolerance can be added to an ordinary state machine from the outside, by wrapping it to run as several coordinated copies, instead of building replication into its logic.
+- **Fault model as execution semantics**: what the environment may do (reorder, duplicate, or drop messages; crash and recover nodes) is defined by interchangeable semantics, each parameterized by the protocol's event handlers. Assumptions about the environment are thus explicit and kept out of the protocol definition.
+- **Correctness as observable behavior**: a protocol is specified by a predicate over traces of its external inputs and outputs, not the messages its nodes exchange, so the specification doesn't constrain how the protocol works internally.
+- **Time as input**: timeouts are ordinary input events coming from the environment, so the model needs no separate notion of time.
+- **Effects as a small explicit interface**: event handlers are pure computations composed from a few primitive actions (send a message, emit an output, access local state), which keeps them amenable to proof while still reading like ordinary sequential code; performing the effects is left to the runtime.
+- **Verifying the code that runs**: proofs apply to the implementation itself, from which executable code is extracted, rather than to a separate model; only a thin runtime layer for networking and I/O is left unverified and has to be trusted.
