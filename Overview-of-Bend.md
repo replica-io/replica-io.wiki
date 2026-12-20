@@ -64,3 +64,14 @@ Many of these limits belong to the current version rather than the design: the n
 2. <a id="note-2"></a>V. Taelin et al., [BendRT: A Parallel Runtime for CPUs and GPUs](https://github.com/HigherOrderCO/Bend/blob/0e2f38f759cc830849e489307f3d256a7d148288/paper/BendRT.pdf), Higher Order Company, 2026.
 3. <a id="note-3"></a>V. Taelin, [Bend: A Linear Proof Language That Matches C Performance and Runs on GPUs](https://www.youtube.com/watch?v=PqufdZ5skWQ), SF Lean Meetup, Oct 26, 2026.
 4. <a id="note-4"></a>V. Taelin et al., [BendTT: An Affine Dependent Type Theory](https://github.com/HigherOrderCO/Bend/blob/0e2f38f759cc830849e489307f3d256a7d148288/paper/BendTT.pdf), Higher Order Company, 2026.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **One restriction, many guarantees**: a single static rule, that a value is used at most once unless it is plain data containing no functions, yields memory management without a garbage collector and safe parallelism. Together with requiring recursion to terminate, it also keeps the logic consistent despite features that usually break consistency, such as a type of all types.
+- **Unobservable mutation is pure**: if a value has exactly one owner, nobody else can tell updating it in place from creating a new one. Likewise, if each operation on a resource consumes its handle and returns it with the result, the types alone rule out forging a handle or reusing a stale one.
+- **Restricting only what runs**: types and specifications may use features that are logically unsound in general, as long as they are never evaluated; for consistency, it is enough that the evaluated code, proofs included, obeys the strict rules.
+- **Proofs as ordinary programs**: a property is a type, its proof is a function of that type, and induction is just recursion, so specification, implementation, and proof share one language with no gap between them.
+- **Termination vs. endless interaction**: consistency can be secured by requiring every recursion to terminate, but this approach also excludes useful infinite loops, such as a server's main loop, which then has to be bounded artificially.
+- **Splitting responsibility keeps the runtime simple**: if types guarantee that parallel calls cannot interfere, and the programmer is responsible for splitting the work evenly, the runtime needs neither synchronization between the calls nor dynamic load balancing. A single simple scheduler can then serve both CPUs and GPUs.
