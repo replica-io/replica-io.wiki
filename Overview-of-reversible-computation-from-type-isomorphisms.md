@@ -50,3 +50,16 @@ Finally, Π and its effectful extension, as presented, are sequential and determ
 
 1. <a id="note-1"></a>J. Carette, R. P. James, A. Sabry, [Embracing the Laws of Physics: Three Reversible Models of Computation](https://arxiv.org/abs/1811.03678), arXiv:1811.03678, 2018.
 2. <a id="note-2"></a>R. P. James, A. Sabry, [Information Effects](https://doi.org/10.1145/2103656.2103667), POPL 2012.
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Conservation of information as a first principle**: conventional models of computation, even purely functional ones, rest on primitives that silently create and erase information. Computation can instead be founded on primitives that preserve it, so that reversibility holds by construction rather than being retrofitted or checked.
+- **Irreversibility as an explicit effect**: creating and erasing information can be typed effects on top of a reversible core. What ordinary programs duplicate and discard implicitly then becomes visible in types, as a resource to account for.
+- **Merging as the mirror image of branching**: losing information means that different computation paths converge, just as nondeterminism means that they diverge. A reversible computation is thus one that is also deterministic when run backwards.
+- **Deterministic programs erase, but don't create**: creating and erasing information are dual, but a deterministic program only ever creates constants known in advance. What it erases depends on its input, however, so making it reversible means keeping that explicit as garbage. New information enters a program only through input or nondeterminism.
+- **Information preservation differs from linearity**: linearity restricts how many times a variable appears in the program text, whereas preserving information means that the input can still be determined from the output alone. Copying a value preserves information, while a function using its argument exactly once can still lose it, e.g., `if x then true else true`. A reversible language may still treat information linearly, though, copying only onto a fresh constant.
+- **Programs as type isomorphisms**: a reversible program is an isomorphism between types, i.e., a pair of mutually inverse conversions between types that carry the same information. Algebraic data types obey the laws of addition and multiplication of natural numbers, each law being such an isomorphism; composing them sequentially, as alternatives, and in parallel suffices to express any reversible function on finite types, conditionals included.
+- **Isomorphism rather than logical equivalence**: in logic, "A or A" is the same as A, but the type A + A is not isomorphic to A, since it also records which side a value came from. Comparing types by isomorphism, rather than by whether they're inhabited, keeps such information from being disregarded.
+- **Equivalences between programs as programs**: transformations between equivalent programs can themselves be typed, reversible, and composable. For finite types, a known set of laws is sound and complete, so any two programs with the same meaning can be proven equal by rewriting alone, which enables normalization, verification, and synthesis.
