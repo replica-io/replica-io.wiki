@@ -35,3 +35,17 @@ The prime operator of TLA is represented in Quint with the delayed assignment in
 Specifications in Quint are executable, and the tooling supports interactive debugging and simulation of specifications. Quint has a notion of _runs_ that has no direct analogue in TLA+. A run represents a finite execution and is used as a programmatic way of describing examples of system executions, e.g. for testing purposes.
 
 Quit specifications can be checked for correctness with a symbolic model checker (Apalache) or translated into TLA+, which opens up a possibility of integrating Quint specifications with TLA+ and using other tools that support TLA+.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Specification as a predicate on executions**: a system is described by a logical formula that is true of its correct executions, rather than by a procedure that generates them. The system and its properties are thus expressed in the same logic, and satisfying a property is simply implication.
+- **Concurrency as a choice among atomic actions**: a system's possible steps are a disjunction of actions, each combining an enabling condition with a relation between the current and the next state. Processes and nondeterminism need no dedicated notions, and no order is imposed beyond what the enabling conditions require.
+- **States and invariants before messages**: what may happen next depends only on the current state, not on how it was reached, so safety can be proved by induction over single steps. This encourages thinking about a distributed algorithm in terms of states and invariants first, treating message passing as a detail.
+- **Insensitivity to stuttering**: a specification always allows steps that leave its variables unchanged, since it describes a system whose environment takes steps of its own. This makes specifications composable, and comparable even if they differ in the granularity of steps.
+- **Refinement as implication**: a lower-level specification implements a higher-level one if it implies it under a mapping that expresses the higher-level state in terms of the lower-level one. A distributed algorithm can thus be derived gradually: from a statement of the problem, through a non-distributed concurrent algorithm, to the distributed one.
+- **Liveness through fairness**: one part of a specification says which steps may happen, which alone would allow the system to simply stop. Another part adds fairness assumptions, e.g., that a step that remains possible is eventually taken. Liveness, i.e., that something desired eventually happens, then follows from the two together.
+- **Time as ordinary state**: the model has no built-in notion of time, only the order of steps; where real time matters, it is a variable advanced by a concurrent process.
+- **Expressions classified by temporal scope**: the language distinguishes expressions that refer to a single state, to a step between two states, or to a whole execution, and restricts where each kind can be used, much like an effect system.
+- **Specification with the feel of programming**: a language based on temporal logic can still have familiar programming syntax, static types, and executable semantics. Specifications can then be simulated, debugged, and tested with example executions, in addition to being model-checked.
