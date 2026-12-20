@@ -39,3 +39,16 @@ In order to visualize control flow and structure of imperative programs, it is u
 ![Image](images/Overview-of-reversible-computing/3.png)
 ![Image](images/Overview-of-reversible-computing/4.png)
 _(Image source: https://doi.org/10.1016/j.tcs.2022.06.010)_
+
+## Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Determinism in both directions**: a computation can be restricted so that each state determines not only its successor but also its predecessor; any execution can then be run backward, which is useful for fault tolerance, backtracking, and debugging.
+- **Irreversibility as information loss**: nothing about computation is inherently irreversible; a step cannot be undone only because it discards information, so any program can be made reversible by preserving what it would otherwise lose.
+- **Updates instead of overwrites**: state can be mutated in place without losing information if each change is invertible given the part of the state it leaves untouched, as with `x += y`.
+- **Merge points that know where control came from**: when branches merge, the information about which one was taken is normally lost; asserting at each merge point a condition that identifies the incoming path makes control flow deterministic backward as well as forward.
+- **One definition for both directions**: if a procedure can also be run in reverse, an operation and its inverse are written, tested, and verified only once, and are consistent by construction.
+- **Inversion by local rules**: inverting an arbitrary program efficiently is hard, but if every language construct has a simple inverse, a whole program can be inverted mechanically, following its syntactic structure.
+- **Compute, copy, uncompute**: intermediate data can be cleaned up without irreversibly erasing it, by copying the result and then running the computation backward, which leaves only the input and the result.
+- **Reversibility starting from the specification**: it is generally better to make the specified function one-to-one and then implement it reversibly than to convert an irreversible program; any extra output then depends only on what is computed, not how, so functionally equivalent programs remain equivalent.
