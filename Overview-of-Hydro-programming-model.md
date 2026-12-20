@@ -41,3 +41,17 @@ Internally, Hydroflow graphs consist of two layers: outer scheduled layer and in
 ### Notes
 
 1. <a id="note-1"></a>Differential computation is a generalization of _incremental computation_: incremental computation operates on a sequence of changes to a particular piece of data, avoiding redundant work but inducing a _total order_ on the data state, whereas differential computation induces only a _partial order_.
+
+### Key points
+
+The most interesting and relevant points from this exploration:
+
+- **Order-insensitivity by construction**: if state only grows, by merging in updates with an associative, commutative, and idempotent operation (i.e., forms a semilattice), then batching, reordering, and duplication of messages cannot affect the outcome.
+- **Monotonicity as the criterion for coordination**: by the CALM theorem, computations whose results only "grow" as inputs arrive need no coordination to stay consistent. If the remaining, non-monotonic operations are explicitly distinguished, the program itself shows where waiting or ordering is required.
+- **Increments may tolerate disorder, whole values don't**: the edges of a dataflow graph can carry either small updates to be merged into the data accumulated so far, or the whole accumulated value each time it changes, as in reactive programming. If merging is insensitive to reordering and duplication, the updates can arrive in any order, whereas successive whole values must stay in order and thus shouldn't cross unreliable channels.
+- **Program text without implied order**: when a program is a graph of operators, its meaning depends only on how they are connected, not on the order in which the statements are written.
+- **Logical time as a sequence of atomic steps**: each step takes a snapshot of the local state and received messages, computes until nothing new can be derived, then updates the state atomically. This gives cyclic and non-monotonic logic a well-defined meaning.
+- **Distributed system as a single program**: the program describes the global behavior, with data explicitly located at processes or clusters of them; the multi-stage compiler derives the code of each process from it.
+- **Non-determinism tracked by the type system**: sources of non-determinism, such as batching, reordering, and timeouts, have to be marked explicitly. Where non-determinism inside a component does not affect its externally visible outcome, it can be encapsulated behind a deterministic interface.
+- **Consistency and availability as separate concerns**: they are specified apart from the program logic, as properties of the outcomes observed by clients.
+- **Dataflow language embedded through staging**: an ordinary Rust program constructs the dataflow graph, with the code to be executed at run time quoted inside it. The whole graph can thus be compiled into efficient per-process binaries, while the code still reads much like regular iterator chains.
